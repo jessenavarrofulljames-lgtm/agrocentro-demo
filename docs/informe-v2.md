@@ -21,7 +21,7 @@
 |---|---|
 | Validador de catálogo | Sin errores (avisos: información técnica e imágenes provisionales) |
 | Build + check de contenido | 36 páginas, sin errores |
-| Aceptación (Playwright) | **66/66** (`pruebas/resultados.json`): catálogo, filtros, buscador, fichas, carrito, 6 modos de precio, promociones y caducidad, upsell, repetir pedido, mensaje de WhatsApp, eventos, noindex, redirecciones, sin desbordes en 320/375/390/430/768/1440 |
+| Aceptación (Playwright) | **67/67** (`pruebas/resultados.json`): catálogo, filtros, buscador, fichas, carrito, 6 modos de precio, promociones y caducidad, upsell, repetir pedido, mensaje de WhatsApp, eventos, noindex, redirecciones, sin desbordes en 320/375/390/430/768/1440 |
 | Duplicación en entorno independiente | **14/14** (`pruebas/resultados-duplicacion.json`): segundo cliente ficticio con otro color, logo, categorías y catálogo, `src/` idéntico, demo intacta |
 | Accesibilidad axe (WCAG 2.1 AA) | 0 incidencias en 12 páginas a 390 y 1440 px, carrito y cajón incluidos |
 | Lighthouse móvil | Inicio 88, ficha 97, catálogo 95; accesibilidad y buenas prácticas 100 |
@@ -33,3 +33,12 @@ Configuración `cliente/tienda.config.ts` · CSV `cliente/catalogo.csv` y `docs/
 
 ## Pendiente
 Ver `docs/pendientes.md`: imágenes de Milk y Maintenance, versiones con marca de Mixtura/Vacuno/Ovino, derechos de las fotos de fachada, atención y reparto, fotos de gallinas y perro, fichas técnicas, panel con autenticación (no implementado) e integración en la web de AgroGrow (no tocada, pendiente de autorización).
+
+## Cierre (14/12/2026, tras la auditoría de la dirección)
+- **/ofertas/**: la versión publicada ya mostraba las 4 promociones V2 (comprobado en vivo a las 11:36). La vista con contenido V1 corresponde a una copia anterior al despliegue de las 11:22 (caché del navegador). El HTML se sirve con `max-age=0, must-revalidate`, así que una recarga basta. Catálogo y promociones salen de una única fuente: `cliente/catalogo.csv` y `cliente/promociones.ts`, usadas por todas las páginas, el carrito y el mensaje de WhatsApp.
+- **Milk y Maintenance**: se mantiene la imagen de su gama sin etiqueta ni aviso (decisión de la dirección).
+- **16 envases revisados**: denominación y formato coinciden con cada ficha. Colores por gama correctos salvo dos provisionales: Mixtura (rojo/beige) y Ovino (naranja/amarillo), además de Vacuno, sin marca de gama.
+- **Fotografías**: todas cargan; sin logotipos de Nanta, Pavo, Arion ni otras marcas reales reconocibles (la fachada solo lleva Agrocentro, EquiFeed y CanFeed, ficticias).
+- **Almacenamiento local**: al cargar se eliminan las referencias que ya no existen del carrito y del último pedido (se avisa al repetirlo).
+- **Pruebas sobre la web publicada**: aceptación 67/67; 34 rutas del sitemap con 200 en móvil y escritorio; axe AA 0 incidencias en las 34 rutas a 390 y 1440 px; 0 imágenes rotas; 0 errores de consola; 0 cookies; cabecera noindex en las 68 respuestas.
+- **Lighthouse en vivo** (rendimiento / accesibilidad / buenas prácticas / SEO): inicio móvil 98/100/100/69 (LCP 2,4 s), escritorio 100/100/100/69; catálogo, ficha Grain Free y ofertas 100/100/100 en móvil y escritorio. SEO 66-69 solo por el noindex de la demo.
