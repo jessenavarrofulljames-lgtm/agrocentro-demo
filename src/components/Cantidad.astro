@@ -1,0 +1,10 @@
+---
+interface Props { id: string; etiqueta?: string; valor?: number }
+const { id, etiqueta = 'Cantidad', valor = 1 } = Astro.props;
+---
+<div class="cantidad" data-cantidad>
+  <label class="sr" for={id}>{etiqueta}</label>
+  <button type="button" class="cantidad-btn" data-menos aria-label="Quitar una unidad">−</button>
+  <input id={id} type="number" inputmode="numeric" min="1" max="99" value={valor} data-qty />
+  <button type="button" class="cantidad-btn" data-mas aria-label="Añadir una unidad">+</button>
+</div>

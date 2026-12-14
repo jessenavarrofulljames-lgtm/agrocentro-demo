@@ -1,0 +1,81 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import WaBoton from '../components/WaBoton.astro';
+import CategoryCards from '../components/CategoryCards.astro';
+import { tienda } from '../../cliente/tienda.config';
+const demo = tienda.entorno === 'demo';
+const equipo = [
+  { n: 'Nombre y apellido', r: 'Responsable de la tienda' },
+  { n: 'Nombre y apellido', r: 'Asesoramiento en ganadería y caballos' },
+  { n: 'Nombre y apellido', r: 'Mostrador, pedidos y reparto' },
+];
+---
+<Base titulo="Quiénes somos" descripcion={`Conoce ${tienda.nombre}: tu tienda de piensos y alimentación animal en ${tienda.contacto.localidad}. Atención cercana y asesoramiento.`} activo="nosotros">
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Nosotros' }]} />
+    <header class="cab-pagina">
+      <h1>Quiénes somos</h1>
+      {demo && <p class="pendiente" style="max-width:none"><Icon n="info" /> Página de demostración. Los textos y las fotos son de ejemplo: cada establecimiento los sustituye por su historia, su equipo y sus instalaciones reales.</p>}
+    </header>
+    <section class="dos-col" aria-labelledby="t-historia">
+      <div>
+        <p class="antetitulo">Nuestra historia</p>
+        <h2 id="t-historia">Una tienda del campo, para la gente del campo</h2>
+        <p>[Texto de ejemplo] Aquí el establecimiento cuenta cómo empezó, quién está detrás y qué le diferencia. Por ejemplo: desde cuándo atiende a los ganaderos de la comarca, cómo ha ido creciendo o qué le motiva cada día.</p>
+        <p>Lo importante es que suene a la tienda de verdad: cercana, conocida y de confianza.</p>
+      </div>
+      <figure style="margin:0">
+        <img src="/img/fotos/almacen-640.webp" srcset="/img/fotos/almacen-640.webp 640w, /img/fotos/almacen-1100.webp 1100w" sizes="(min-width: 900px) 560px, 100vw" alt="Almacén con sacos de pienso apilados en palés" width="640" height="480" loading="lazy" />
+        <figcaption class="pie-foto">Fotografía ilustrativa de instalaciones.</figcaption>
+      </figure>
+    </section>
+
+    <section class="seccion" aria-labelledby="t-filo">
+      <div class="titulo-sec"><h2 id="t-filo">Cómo trabajamos</h2></div>
+      <div class="valores">
+        <div class="valor"><Icon n="handshake" /><h3>Atención cercana</h3><p>Te conocemos por tu nombre y sabemos qué animales tienes. Te atendemos en la tienda, por teléfono o por WhatsApp.</p></div>
+        <div class="valor"><Icon n="chat-circle-text" /><h3>Asesoramiento honesto</h3><p>Te recomendamos lo que encaja con tus animales, con la información de los fabricantes.</p></div>
+        <div class="valor"><Icon n="storefront" /><h3>Comercio local</h3><p>Somos parte del pueblo. Lo que compras aquí se queda en la comarca.</p></div>
+        <div class="valor"><Icon n="package" /><h3>Lo que necesitas, cuando lo necesitas</h3><p>Stock de las referencias habituales y encargos de lo que no tengamos.</p></div>
+      </div>
+    </section>
+
+    <section aria-labelledby="t-esp">
+      <div class="titulo-sec"><h2 id="t-esp">Especialistas en</h2></div>
+      <CategoryCards />
+    </section>
+
+    <section class="seccion" aria-labelledby="t-equipo">
+      <div class="titulo-sec"><h2 id="t-equipo">Nuestro equipo</h2></div>
+      <div class="equipo">
+        {equipo.map((m) => (
+          <div class="miembro">
+            <div class="foto-pendiente"><Icon n="user-circle" /><span>Foto del equipo<br /><small>pendiente</small></span></div>
+            <div><h3>{m.n}</h3><p>{m.r}</p></div>
+          </div>
+        ))}
+      </div>
+      {demo && <p class="nota-demo" style="margin-top:.75rem">Nombres y cargos de ejemplo. Se publican solo con el consentimiento de cada persona.</p>}
+    </section>
+
+    <section class="dos-col" aria-labelledby="t-inst" style="padding-bottom:2rem">
+      <figure style="margin:0">
+        <img src="/img/fotos/cercania-mostrador-640.webp" alt="Encargado con una tablet revisando el almacén" width="640" height="480" loading="lazy" />
+        <figcaption class="pie-foto">Fotografía ilustrativa.</figcaption>
+      </figure>
+      <div>
+        <p class="antetitulo">Instalaciones y servicios</p>
+        <h2 id="t-inst">Ven a conocernos</h2>
+        <p>[Texto de ejemplo] Aquí se describen las instalaciones: el mostrador, el almacén, la zona de carga y lo que facilita la visita (aparcamiento, acceso con remolque, etc.).</p>
+        <div class="foto-pendiente" style="margin-bottom:1rem"><Icon n="image" /><span><strong>Fotografías del exterior e interior</strong><br />Pendientes: las aporta cada cliente.</span></div>
+        <div class="acciones">
+          <a class="btn btn-rojo" href="/contacto/">Cómo llegar</a>
+          <a class="btn btn-borde" href="/servicios/">Nuestros servicios</a>
+          <WaBoton origen="general" texto="Escríbenos" />
+        </div>
+      </div>
+    </section>
+  </div>
+</Base>

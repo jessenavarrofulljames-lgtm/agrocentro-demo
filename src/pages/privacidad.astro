@@ -1,0 +1,24 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { tienda } from '../../cliente/tienda.config';
+const l = tienda.legal;
+---
+<Legal titulo="Política de privacidad" descripcion={`Cómo trata ${tienda.nombre} los datos personales de quienes usan su web.`}>
+  <h2>Responsable del tratamiento</h2>
+  <p>{l.titular}, NIF {l.nif}, con domicilio en {l.domicilio}. Contacto: {l.email}.</p>
+  <h2>Qué datos tratamos y para qué</h2>
+  <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla desplazable"><table>
+    <thead><tr><th>Situación</th><th>Datos</th><th>Finalidad</th><th>Base legal</th></tr></thead>
+    <tbody>
+      <tr><td>Solicitud de pedido por WhatsApp</td><td>Nombre, localidad o código postal (solo si pides reparto), observaciones, productos y tu número de WhatsApp</td><td>Responder a tu solicitud, confirmar disponibilidad, precio y entrega</td><td>Medidas precontractuales a petición del interesado (art. 6.1.b RGPD)</td></tr>
+      <tr><td>Consultas por WhatsApp, teléfono o correo</td><td>Los que nos facilites</td><td>Atender tu consulta</td><td>Consentimiento e interés legítimo</td></tr>
+    </tbody>
+  </table></div>
+  <p>La web no tiene registro de usuarios ni pide datos bancarios. El pedido que preparas se guarda solo en tu navegador hasta que lo envías o lo vacías; no se envía a ningún servidor.</p>
+  <h2>WhatsApp</h2>
+  <p>Al pulsar los botones de WhatsApp se abre la aplicación con un mensaje que tú decides enviar. WhatsApp es un servicio de WhatsApp LLC / Meta Platforms Ireland Ltd., con su propia política de privacidad.</p>
+  <h2>Conservación</h2>
+  <p>Conservamos los datos el tiempo necesario para atender tu solicitud y cumplir las obligaciones legales (por ejemplo, de facturación).</p>
+  <h2>Tus derechos</h2>
+  <p>Puedes ejercer los derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad escribiendo a {l.email}. Si consideras que no se han respetado, puedes reclamar ante la Agencia Española de Protección de Datos (aepd.es).</p>
+</Legal>

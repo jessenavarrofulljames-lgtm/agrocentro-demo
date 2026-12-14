@@ -1,0 +1,32 @@
+---
+import Icon from './Icon.astro';
+import WaBoton from './WaBoton.astro';
+import { type Promocion } from '../../cliente/promociones';
+import { porSku, imgSaco, urlProducto, categoria } from '../lib/catalogo';
+import { euros } from '../lib/precios';
+interface Props { pr: Promocion; grande?: boolean }
+const { pr, grande = false } = Astro.props;
+const fecha = (s: string) => s.split('-').reverse().join('/');
+const skus = pr.precios ? Object.keys(pr.precios) : pr.skus ?? [];
+const prods = skus.map((s) => porSku[s]).filter(Boolean);
+---
+<article class:list={['promo', `promo--${pr.especie}`, { 'promo--grande': grande }]} data-hasta={pr.hasta} data-desde={pr.desde} id={`promo-${pr.id}`}>
+  <div class="promo-texto">
+    <p class="promo-etq"><Icon n="seal-percent" w="fill" />{pr.etiqueta}</p>
+    <h3 class="promo-titulo">{pr.titulo}</h3>
+    <p class="promo-resumen">{pr.resumen}</p>
+    {pr.precios && prods.map((p) => (
+      <p class="promo-precio"><span class="precio-actual precio-oferta">{euros(pr.precios![p.sku])}</span> <s class="precio-anterior">{euros(p.precio)}</s></p>
+    ))}
+    <p class="promo-vigencia"><Icon n="calendar-check" /> Válida del {fecha(pr.desde)} al {fecha(pr.hasta)}</p>
+    <details class="promo-cond"><summary>Condiciones</summary><p>{pr.condiciones}</p></details>
+    <div class="promo-acciones">
+      {prods.length === 1
+        ? <button type="button" class="btn btn-rojo btn-sm" data-add={prods[0].sku} data-promo-id={pr.id}><Icon n="shopping-cart" w="bold" /><span>Añadir al pedido</span></button>
+        : <a class="btn btn-rojo btn-sm" href={`/ofertas/#promo-${pr.id}-productos`} data-promo-id={pr.id}>Ver productos</a>}
+      <WaBoton origen="promocion" datos={{ campana: pr.titulo, 'promo-id': pr.id }} texto="Consultar" class="btn btn-wa btn-sm" />
+    </div>
+  </div>
+  {pr.saco && <img class="promo-saco" src={imgSaco(pr.saco, 320)} alt="" width="320" height="470" loading="lazy" decoding="async" />}
+  <p class="promo-demo">Promoción de demostración</p>
+</article>

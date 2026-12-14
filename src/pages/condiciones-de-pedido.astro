@@ -1,0 +1,24 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { tienda } from '../../cliente/tienda.config';
+---
+<Legal titulo="Pedidos, recogida y reparto" descripcion={`Cómo funcionan los pedidos por WhatsApp en ${tienda.nombre}: precios, recogida, reparto y derechos del consumidor.`}>
+  <h2>Cómo funciona un pedido</h2>
+  <ol>
+    <li>Preparas tu pedido en la web y nos lo envías por WhatsApp.</li>
+    <li>Tu mensaje es una <strong>solicitud</strong>, no un pedido confirmado.</li>
+    <li>Te respondemos para confirmar disponibilidad, precio definitivo y condiciones de recogida o reparto.</li>
+    <li>El pedido queda confirmado solo cuando ambas partes lo acordáis por WhatsApp.</li>
+  </ol>
+  <h2>Precios e impuestos</h2>
+  <p>Los precios de la web son orientativos e incluyen el IVA aplicable. Las promociones indican sus condiciones y fechas. Si un precio cambia, te lo indicamos antes de confirmar.</p>
+  <h2>Pago</h2>
+  <p>La web no cobra. El pago se realiza en la tienda o en la entrega, por los medios que te indiquemos al confirmar.</p>
+  <h2>Recogida en tienda</h2>
+  <p>{tienda.entrega.textoRecogida} Horario de recogida: el de la tienda ({tienda.horario.map((h) => `${h.dias.toLowerCase()}: ${h.horas}`).join('; ')}).</p>
+  <h2>Reparto a domicilio</h2>
+  <p>{tienda.entrega.textoReparto} Las zonas, plazos y posibles costes se confirman para cada pedido.</p>
+  <h2>Desistimiento, devoluciones y garantías</h2>
+  <p>Cuando la compra se formalice a distancia (por ejemplo, con reparto y pago en la entrega), el consumidor dispone, con carácter general, de 14 días naturales para desistir conforme al Real Decreto Legislativo 1/2007, salvo las excepciones legales. Para ejercerlo, comunícanoslo por WhatsApp, teléfono o correo. Los productos deben devolverse sin abrir y en buen estado.</p>
+  <p>Los productos cuentan con las garantías previstas en la normativa de consumo. Si detectas cualquier problema con un producto, contacta con nosotros.</p>
+</Legal>

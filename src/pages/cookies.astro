@@ -1,0 +1,23 @@
+---
+import Legal from '../layouts/Legal.astro';
+import { tienda } from '../../cliente/tienda.config';
+const a = tienda.analitica;
+---
+<Legal titulo="Política de cookies" descripcion={`Información sobre cookies y almacenamiento local en la web de ${tienda.nombre}.`}>
+  <h2>Qué usamos</h2>
+  <div class="tabla-scroll" tabindex="0" role="region" aria-label="Tabla desplazable"><table>
+    <thead><tr><th>Nombre</th><th>Tipo</th><th>Finalidad</th><th>Duración</th></tr></thead>
+    <tbody>
+      <tr><td>agrocentro-pedido-v1</td><td>Almacenamiento local, técnico</td><td>Recordar los productos de tu pedido mientras navegas</td><td>Hasta que envías o vacías el pedido</td></tr>
+      <tr><td>agrocentro-pedido-datos</td><td>Almacenamiento de sesión, técnico</td><td>Recordar tu nombre y observaciones mientras preparas el pedido</td><td>Hasta cerrar el navegador</td></tr>
+      {a.ga4 && <tr><td>agrocentro-cookies</td><td>Almacenamiento local, técnico</td><td>Recordar tu decisión sobre las cookies</td><td>Persistente</td></tr>}
+      {a.ga4 && <tr><td>_ga, _ga_*</td><td>Cookie analítica de terceros (Google)</td><td>Medir de forma agregada el uso de la web</td><td>Hasta 2 años</td></tr>}
+    </tbody>
+  </table></div>
+  <p>Los elementos técnicos son necesarios para que funcione el pedido y no requieren consentimiento.</p>
+  {a.ga4
+    ? <p>Las cookies analíticas solo se instalan si las aceptas en el aviso. Puedes cambiar de opinión borrando los datos de esta web en tu navegador.</p>
+    : <p>Actualmente esta web no utiliza cookies analíticas ni publicitarias. {a.cloudflare && 'Usamos Cloudflare Web Analytics, que mide visitas de forma agregada sin cookies.'}</p>}
+  <h2>Cómo gestionarlas</h2>
+  <p>Puedes borrar el almacenamiento de esta web desde la configuración de tu navegador. Si lo haces, se vaciará tu pedido.</p>
+</Legal>

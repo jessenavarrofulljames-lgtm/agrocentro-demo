@@ -1,0 +1,143 @@
+---
+import Base from '../layouts/Base.astro';
+import Hero from '../components/Hero.astro';
+import CategoryCards from '../components/CategoryCards.astro';
+import ProductCard from '../components/ProductCard.astro';
+import PromoCard from '../components/PromoCard.astro';
+import Icon from '../components/Icon.astro';
+import ArticleCard from '../components/ArticleCard.astro';
+import Resenas from '../components/Resenas.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import WaBoton from '../components/WaBoton.astro';
+import { tienda } from '../../cliente/tienda.config';
+import { consejos } from '../../cliente/consejos';
+import { productos, promosVigentes } from '../lib/catalogo';
+const bloques = new Set(tienda.inicio);
+const destacados = productos.filter((p) => p.destacado).slice(0, 6);
+const promos = [...promosVigentes].sort((a, b) => Number(!!b.destacada) - Number(!!a.destacada)).slice(0, 3);
+const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 6);
+---
+<Base titulo={tienda.seo.tituloInicio} descripcion={tienda.seo.descripcionInicio} activo="inicio">
+  <link slot="head" rel="preload" as="image" type="image/webp" media="(max-width: 767px)" imagesrcset="/img/fotos/hero-campo-movil-480.webp 480w, /img/fotos/hero-campo-movil-800.webp 800w" imagesizes="100vw" fetchpriority="high" />
+  <link slot="head" rel="preload" as="image" type="image/webp" media="(min-width: 768px)" imagesrcset="/img/fotos/hero-campo-960.webp 960w, /img/fotos/hero-campo-1600.webp 1600w, /img/fotos/hero-campo-2200.webp 2200w" imagesizes="100vw" fetchpriority="high" />
+  {bloques.has('hero') && <Hero />}
+
+  {bloques.has('categorias') && (
+    <section class="contenedor" aria-labelledby="t-cats" style="padding-top:1.5rem">
+      <h2 id="t-cats" class="sr">Comprar por especie</h2>
+      <CategoryCards />
+    </section>
+  )}
+
+  {bloques.has('destacados') && (
+    <section class="seccion" aria-labelledby="t-dest">
+      <div class="contenedor">
+        <div class="titulo-sec"><h2 id="t-dest">Productos destacados</h2></div>
+        <div class="rejilla-prod carrusel-movil">
+          {destacados.map((p, i) => <ProductCard p={p} orden={i} />)}
+        </div>
+        <p style="text-align:center;margin-top:1.5rem"><a class="btn btn-borde" href="/productos/">Ver todo el catálogo <Icon n="arrow-right" w="bold" /></a></p>
+      </div>
+    </section>
+  )}
+
+  {bloques.has('promociones') && promos.length > 0 && (
+    <section class="seccion seccion-gris" aria-labelledby="t-promos">
+      <div class="contenedor">
+        <div class="cab-sec">
+          <div><p class="antetitulo">Ofertas y promociones</p><h2 id="t-promos">Aprovecha las campañas del mes</h2></div>
+          <a class="enlace-flecha" href="/ofertas/">Ver todas las ofertas <Icon n="arrow-right" w="bold" /></a>
+        </div>
+        <div class="promos promos--home">
+          {promos.map((pr, i) => <PromoCard pr={pr} grande={i === 0} />)}
+        </div>
+      </div>
+    </section>
+  )}
+
+  {bloques.has('servicios') && (
+    <section class="seccion" aria-labelledby="t-serv">
+      <div class="contenedor servicios-home">
+        <div>
+          <p class="antetitulo">Nuestros servicios</p>
+          <h2 id="t-serv">Te lo ponemos fácil</h2>
+          <p>Prepara tu pedido desde el móvil, recógelo en la tienda o consulta si te lo llevamos. Y si tienes dudas, te asesoramos.</p>
+          <img src="/img/fotos/pedido-movil-640.webp" srcset="/img/fotos/pedido-movil-640.webp 640w, /img/fotos/pedido-movil-1100.webp 1100w" sizes="(min-width: 1024px) 420px, 100vw" alt="Ganadero consultando un pedido en el móvil junto a su ganado" width="640" height="480" loading="lazy" decoding="async" />
+        </div>
+        <div>
+          <div class="servicios">
+            {servicios.map((s) => (
+              <div class="servicio">
+                <Icon n={s.icono} w={s.icono === 'whatsapp-logo' ? 'fill' : 'regular'} />
+                <h3>{s.titulo}</h3>
+                <p>{s.texto}</p>
+              </div>
+            ))}
+          </div>
+          <p style="margin-top:1.25rem"><a class="enlace-flecha" href="/servicios/">Conoce todos los servicios <Icon n="arrow-right" w="bold" /></a></p>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {bloques.has('cercania') && (
+    <section class="seccion seccion-gris" aria-labelledby="t-cerca">
+      <div class="contenedor cercania">
+        <figure style="margin:0">
+          <img src="/img/fotos/cercania-mostrador-640.webp" srcset="/img/fotos/cercania-mostrador-640.webp 640w, /img/fotos/cercania-mostrador-1100.webp 1100w" sizes="(min-width: 1024px) 600px, 100vw" alt="Encargado revisando el material del almacén de piensos" width="640" height="480" loading="lazy" decoding="async" />
+          <figcaption class="pie-foto">Fotografía ilustrativa. En la web del cliente, su equipo y su tienda.</figcaption>
+        </figure>
+        <div class="cercania-txt">
+          <p class="antetitulo">Cercanía y confianza</p>
+          <h2 id="t-cerca">Mucho más que una tienda de piensos</h2>
+          <p>Conocemos las necesidades de tus animales porque compartimos tu pasión por el campo. Te ofrecemos una atención cercana, asesoramiento personalizado y soluciones adaptadas a cada etapa de su alimentación.</p>
+          <ul class="cercania-lista">
+            <li><Icon n="check-circle" w="fill" /> Te atendemos en persona, por teléfono o por WhatsApp</li>
+            <li><Icon n="check-circle" w="fill" /> Te ayudamos a elegir según la especie y la etapa</li>
+            <li><Icon n="check-circle" w="fill" /> Te confirmamos precio y disponibilidad antes de prepararlo</li>
+          </ul>
+          <a class="btn btn-rojo btn-grande" href="/nosotros/">Conoce nuestro agrocentro</a>
+        </div>
+      </div>
+    </section>
+  )}
+
+  {bloques.has('consejos') && (
+    <section class="seccion" aria-labelledby="t-cons">
+      <div class="contenedor">
+        <div class="cab-sec">
+          <div><p class="antetitulo">Consejos y actualidad</p><h2 id="t-cons">Te ayudamos a cuidar de tus animales</h2></div>
+          <a class="enlace-flecha" href="/consejos/">Ver todos los consejos <Icon n="arrow-right" w="bold" /></a>
+        </div>
+        <div class="articulos">{consejos.slice(0, 3).map((a) => <ArticleCard a={a} />)}</div>
+      </div>
+    </section>
+  )}
+
+  {bloques.has('resenas') && (
+    <section class="seccion seccion-gris" aria-labelledby="t-res">
+      <div class="contenedor">
+        <div class="titulo-sec"><h2 id="t-res">Opiniones de nuestros clientes</h2></div>
+        <p class="sub-sec">Lo que cuentan de nosotros nuestros clientes en Google.</p>
+        <Resenas />
+      </div>
+    </section>
+  )}
+
+  {bloques.has('ubicacion') && (
+    <section class="seccion" aria-label="Ubicación y contacto">
+      <div class="contenedor"><Ubicacion /></div>
+    </section>
+  )}
+
+  <section class="contenedor" style="padding-bottom:3rem">
+    <div class="cta-banda">
+      <div><h2>¿Tienes dudas con la alimentación de tus animales?</h2><p>Escríbenos y te asesoramos sin compromiso.</p></div>
+      <WaBoton origen="asesoramiento" datos={{ especie: 'mis animales' }} texto="Hablar con un especialista" class="btn btn-grande" />
+    </div>
+  </section>
+</Base>
+<style>
+  .cta-banda :global(.btn) { background: #fff; color: var(--wa-osc); }
+  .cta-banda :global(.btn:hover) { background: #eafff2; }
+</style>

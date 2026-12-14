@@ -1,0 +1,19 @@
+---
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { sobre?: boolean }
+const { sobre = false } = Astro.props;
+---
+<div class:list={['cats', { 'cats-sobre': sobre }]}>
+  {tienda.categorias.map((c) => (
+    <a class="cat" href={`/${c.clave}/`}>
+      <img src={`/img/fotos/${c.foto}-480.webp`} srcset={`/img/fotos/${c.foto}-480.webp 480w, /img/fotos/${c.foto}-800.webp 800w`} sizes="(min-width: 1024px) 300px, 48vw" alt="" width="480" height="300" loading="lazy" decoding="async" />
+      <div class="cat-cuerpo">
+        <span class="cat-icono"><Icon n={c.icono} w="fill" /></span>
+        <h3>{c.nombre}</h3>
+        <p>{c.descripcion}</p>
+        <span class="cat-flecha"><Icon n="arrow-circle-right" /></span>
+      </div>
+    </a>
+  ))}
+</div>

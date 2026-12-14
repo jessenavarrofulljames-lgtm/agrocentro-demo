@@ -1,0 +1,47 @@
+---
+import WaBoton from './WaBoton.astro';
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+import { imgSaco } from '../lib/catalogo';
+const banners = tienda.banners;
+const foto = (n: string, w: number) => `/img/fotos/${n}-${w}.webp`;
+---
+<section class="hero" aria-roledescription={banners.length > 1 ? 'carrusel' : undefined} aria-label="Campañas destacadas" data-hero>
+  {banners.map((b, i) => (
+    <div class="hero-slide" hidden={i > 0} data-slide={i}>
+      <picture>
+        <source media="(max-width: 767px)" srcset={`${foto(b.foto + '-movil', 480)} 480w, ${foto(b.foto + '-movil', 800)} 800w`} sizes="100vw" />
+        <img class="hero-foto" src={foto(b.foto, 1600)} srcset={`${foto(b.foto, 960)} 960w, ${foto(b.foto, 1600)} 1600w, ${foto(b.foto, 2200)} 2200w`} sizes="100vw" alt="" width="1600" height="700" fetchpriority={i === 0 ? 'high' : 'auto'} loading={i === 0 ? 'eager' : 'lazy'} />
+      </picture>
+      <div class="contenedor hero-in">
+        <div class="hero-texto">
+          {i === 0 ? <h1>{b.titulo}</h1> : <h2>{b.titulo}</h2>}
+          <p>{b.texto}</p>
+          <div class="hero-botones">
+            {b.botones.map((bt, j) => bt.whatsapp
+              ? <WaBoton origen="asesoramiento" datos={{ especie: 'mis animales' }} texto={bt.texto} class="btn btn-blanco-borde btn-grande" />
+              : <a class={`btn btn-grande ${j === 0 ? 'btn-rojo' : 'btn-blanco-borde'}`} href={bt.enlace}>{bt.texto} <Icon n="caret-right" w="bold" /></a>)}
+          </div>
+        </div>
+        <div class="hero-sacos" aria-hidden="true">
+          {b.sacos.map((s, k) => <img src={imgSaco(s, 320)} srcset={`${imgSaco(s, 320)} 320w, ${imgSaco(s, 640)} 640w`} sizes="(min-width: 768px) 175px, 24vw" alt="" width="320" height="470" />)}
+        </div>
+      </div>
+    </div>
+  ))}
+  {banners.length > 1 && (
+    <div class="hero-puntos">{banners.map((_, i) => <button type="button" data-ir={i} aria-current={i === 0 ? 'true' : 'false'} aria-label={`Campaña ${i + 1}`}></button>)}</div>
+  )}
+</section>
+<script>
+  // Carrusel: solo se activa si hay más de una campaña en la configuración.
+  const h = document.querySelector<HTMLElement>('[data-hero]');
+  const slides = h ? Array.from(h.querySelectorAll<HTMLElement>('[data-slide]')) : [];
+  if (h && slides.length > 1) {
+    let i = 0; let t: number;
+    const ir = (n: number) => { i = (n + slides.length) % slides.length; slides.forEach((s, k) => (s.hidden = k !== i)); h.querySelectorAll('[data-ir]').forEach((b, k) => b.setAttribute('aria-current', String(k === i))); };
+    const auto = () => { clearInterval(t); if (!matchMedia('(prefers-reduced-motion: reduce)').matches) t = window.setInterval(() => ir(i + 1), 7000); };
+    h.querySelectorAll<HTMLElement>('[data-ir]').forEach((b) => b.addEventListener('click', () => { ir(+b.dataset.ir!); auto(); }));
+    h.addEventListener('mouseenter', () => clearInterval(t)); h.addEventListener('mouseleave', auto); auto();
+  }
+</script>

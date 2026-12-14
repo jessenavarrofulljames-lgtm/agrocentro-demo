@@ -1,0 +1,6 @@
+---
+import { icono } from '../lib/iconos';
+interface Props { n: string; w?: 'regular' | 'bold' | 'fill'; class?: string }
+const { n, w = 'regular', class: cls = '' } = Astro.props;
+---
+<span class={`ico ${cls}`} set:html={icono(n, w)} />

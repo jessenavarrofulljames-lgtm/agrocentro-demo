@@ -1,0 +1,14 @@
+---
+import type { Articulo } from '../../cliente/consejos';
+interface Props { a: Articulo }
+const { a } = Astro.props;
+const fecha = new Date(a.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });
+---
+<a class="articulo-tarj" href={`/consejos/${a.slug}/`}>
+  <img src={`/img/fotos/${a.foto}-480.webp`} alt="" width="480" height="270" loading="lazy" decoding="async" />
+  <div>
+    <h3>{a.titulo}</h3>
+    <p>{a.resumen}</p>
+    <p class="meta">{fecha} · {a.lectura} de lectura</p>
+  </div>
+</a>

@@ -1,0 +1,155 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Icon from '../../components/Icon.astro';
+import Cantidad from '../../components/Cantidad.astro';
+import WaBoton from '../../components/WaBoton.astro';
+import Asesor from '../../components/Asesor.astro';
+import ProductCard from '../../components/ProductCard.astro';
+import { productos, categoria, precioDe, imgSaco, urlProducto, relacionadosDe, promosDeProducto, disponibilidadTxt, type Producto } from '../../lib/catalogo';
+import { euros, kgTxt, precioKg } from '../../lib/precios';
+import { tienda } from '../../../cliente/tienda.config';
+
+export function getStaticPaths() { return productos.map((p) => ({ params: { slug: p.slug }, props: { p } })); }
+const { p } = Astro.props as { p: Producto };
+const cat = categoria(p.especie);
+const { precio, anterior, promo } = precioDe(p);
+const promos = promosDeProducto(p);
+const rel = relacionadosDe(p);
+const yaMostrados = new Set([p.sku, ...rel.explicitos.map((x) => x.sku)]);
+const mismaGama = rel.mismaGama.filter((x) => !yaMostrados.has(x.sku)); mismaGama.forEach((x) => yaMostrados.add(x.sku));
+const destCat = rel.destacadosCategoria.filter((x) => !yaMostrados.has(x.sku));
+const pendiente = 'Información técnica pendiente de incorporar. El establecimiento la añadirá a partir de la ficha técnica del fabricante.';
+const fecha = (s: string) => s.split('-').reverse().join('/');
+const imagenes = [imgSaco(p.imagen, 1000), ...p.imagenesExtra];
+const titulo = `${p.nombreCompleto} ${kgTxt(p.kg)}`;
+const disponibilidadSchema = { en_stock: 'https://schema.org/InStock', bajo_pedido: 'https://schema.org/PreOrder', agotado: 'https://schema.org/OutOfStock' }[p.disponibilidad];
+const ld = {
+  '@context': 'https://schema.org', '@type': 'Product', name: titulo, sku: p.sku, description: p.descripcionCorta, category: cat.nombre,
+  image: imagenes.map((i) => tienda.dominio + i), brand: { '@type': 'Brand', name: p.gama },
+  offers: { '@type': 'Offer', url: tienda.dominio + urlProducto(p), priceCurrency: 'EUR', price: precio.toFixed(2), availability: disponibilidadSchema, itemCondition: 'https://schema.org/NewCondition', seller: { '@id': `${tienda.dominio}/#negocio` },
+    ...(promo ? { priceValidUntil: promo.hasta } : {}) },
+};
+const secciones = [
+  { t: 'Descripción', html: p.descripcion, abierto: true },
+  { t: 'Características y beneficios', html: '' },
+  { t: 'Composición', html: p.composicion },
+  { t: 'Componentes analíticos', html: p.componentes },
+  { t: 'Modo de empleo', html: p.modoEmpleo },
+  { t: 'Formatos disponibles', formatos: true },
+  { t: 'Documentación técnica', doc: true },
+];
+const otrosFormatos = productos.filter((x) => x.gama === p.gama && x.nombre === p.nombre);
+---
+<Base titulo={`${titulo} · ${cat.nombre}`} descripcion={`${p.descripcionCorta} ${euros(precio)} (IVA incluido). Pídelo por WhatsApp y recógelo en ${tienda.nombre}, ${tienda.contacto.localidad}.`} activo={p.especie} imagen={imgSaco(p.imagen, 1000)} ld={[ld]} tipoOg="product"
+  evento={{ nombre: 'view_item', datos: { currency: 'EUR', value: precio, items: [{ item_id: p.sku, item_name: p.nombreCompleto, item_brand: p.gama, item_category: p.especie, price: precio }] } }}>
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Catálogo', url: '/productos/' }, { nombre: cat.nombre, url: `/${cat.clave}/` }, { nombre: `${p.gama} ${p.nombre}` }]} />
+    <div class="ficha" data-ficha data-sku={p.sku} data-precio={precio}>
+      <div class="galeria">
+        <button type="button" class="galeria-principal" data-ampliar aria-label="Ampliar imagen">
+          <img src={imgSaco(p.imagen, 640)} srcset={`${imgSaco(p.imagen, 640)} 640w, ${imgSaco(p.imagen, 1000)} 1000w`} sizes="(min-width: 900px) 560px, 90vw"
+            alt={`Saco de ${titulo}`} width="640" height="940" fetchpriority="high" data-img-principal />
+          {anterior && <span class="etq etq-promo">{promo?.etiqueta}</span>}
+          <span class="galeria-zoom"><Icon n="magnifying-glass-plus" w="bold" /></span>
+        </button>
+        {imagenes.length > 1 && (
+          <div class="galeria-miniaturas">{imagenes.map((src, i) => <button type="button" data-mini={src} aria-current={i === 0 ? 'true' : 'false'} aria-label={`Imagen ${i + 1}`}><img src={src} alt="" width="72" height="72" loading="lazy" /></button>)}</div>
+        )}
+        {!p.imagenDefinitiva && <p class="galeria-nota"><Icon n="info" /> Imagen provisional de la gama {p.gama} (demostración). La imagen individual de esta referencia está pendiente.</p>}
+      </div>
+
+      <div>
+        <p class="ficha-cat"><a href={`/${cat.clave}/`}>{cat.nombre}</a> · {p.gama}</p>
+        <h1>{p.nombreCompleto} <span style="white-space:nowrap">{kgTxt(p.kg)}</span></h1>
+        <p class="ficha-sku">Referencia: {p.sku}</p>
+        <p>{p.descripcionCorta}</p>
+        {promos.map((pr) => (
+          <div class="promo-ficha" data-hasta={pr.hasta} data-desde={pr.desde}>
+            <strong>{pr.etiqueta}:</strong> {pr.resumen} <span style="display:block;font-size:.82rem;color:var(--gris-medio)">Válida hasta el {fecha(pr.hasta)}. {pr.condiciones}</span>
+          </div>
+        ))}
+        <p class="precio ficha-precio">
+          <span class:list={['precio-actual', { 'precio-oferta': anterior }]}>{euros(precio)}</span>
+          {anterior && <s class="precio-anterior"><span class="sr">Antes </span>{euros(anterior)}</s>}
+          <span class="precio-kg">{precioKg(precio, p.kg)}</span>
+        </p>
+        <p class="ficha-impuestos">Precio final orientativo, IVA incluido. Te confirmamos el precio definitivo antes de preparar el pedido.</p>
+        <dl class="ficha-datos">
+          <dt>Formato</dt><dd>Saco de {kgTxt(p.kg)}</dd>
+          <dt>Etapa / uso</dt><dd>{p.etapa}</dd>
+          <dt>Disponibilidad</dt><dd><span class:list={['disp', `disp-${p.disponibilidad}`]} style="margin:0">{disponibilidadTxt[p.disponibilidad]}</span></dd>
+        </dl>
+        <div class="ficha-compra">
+          <div class="ficha-compra-fila">
+            <Cantidad id={`qty-${p.sku}`} />
+            <p class="ficha-importe" style="margin:0" aria-live="polite">Importe: <strong data-importe>{euros(precio)}</strong></p>
+          </div>
+          <button type="button" class="btn btn-rojo btn-grande btn-bloque" data-add={p.sku} disabled={p.disponibilidad === 'agotado'}><Icon n="shopping-cart" w="bold" /><span>Añadir a mi pedido</span></button>
+          <WaBoton origen="producto" datos={{ producto: p.nombreCompleto, formato: kgTxt(p.kg), sku: p.sku }} texto="Consultar por WhatsApp" class="btn btn-wa btn-bloque" />
+        </div>
+        <ul class="ficha-entrega">
+          {tienda.entrega.recogida && <li><Icon n="storefront" /><span><strong>Recogida en tienda.</strong> {tienda.entrega.textoRecogida}</span></li>}
+          {tienda.entrega.reparto && <li><Icon n="truck" /><span><strong>Reparto a domicilio:</strong> {tienda.entrega.textoReparto}</span></li>}
+          <li><Icon n="shield-check" /><span>Sin registro y sin pago por adelantado. <a href="/condiciones-de-pedido/">Cómo funcionan los pedidos</a></span></li>
+        </ul>
+      </div>
+    </div>
+
+    <section class="acordeon" aria-label="Información del producto">
+      {secciones.map((s) => (
+        <details open={s.abierto}>
+          <summary>{s.t}</summary>
+          <div class="acordeon-cuerpo">
+            {s.formatos ? (
+              <ul>{otrosFormatos.map((x) => <li>{x.sku === p.sku ? <strong>Saco de {kgTxt(x.kg)} (este producto)</strong> : <a href={urlProducto(x)}>Saco de {kgTxt(x.kg)}</a>}</li>)}</ul>
+            ) : s.doc ? (
+              p.documentacion ? <a class="btn btn-borde btn-sm" href={p.documentacion} rel="noopener"><Icon n="file-pdf" /><span>Ficha técnica del fabricante</span></a> : <p class="pendiente"><Icon n="info" /> {pendiente}</p>
+            ) : s.html ? <p>{s.html}</p> : <p class="pendiente"><Icon n="info" /> {pendiente}</p>}
+          </div>
+        </details>
+      ))}
+    </section>
+
+    <Asesor especie={cat.nombre.toLowerCase()} />
+
+    {rel.explicitos.length > 0 && (
+      <section class="seccion" style="padding-top:0" aria-labelledby="t-rel">
+        <h2 id="t-rel">Productos relacionados</h2>
+        <div class="rejilla-prod rejilla-prod--4">{rel.explicitos.slice(0, 4).map((x, i) => <ProductCard p={x} orden={i} />)}</div>
+      </section>
+    )}
+    {mismaGama.length > 0 && (
+      <section class="seccion" style="padding-top:0" aria-labelledby="t-gama">
+        <h2 id="t-gama">Más de la gama {p.gama}</h2>
+        <div class="rejilla-prod rejilla-prod--4">{mismaGama.slice(0, 4).map((x, i) => <ProductCard p={x} orden={i} />)}</div>
+      </section>
+    )}
+    {destCat.length > 0 && (
+      <section class="seccion" style="padding-top:0" aria-labelledby="t-destcat">
+        <h2 id="t-destcat">Destacados en {cat.nombre}</h2>
+        <div class="rejilla-prod rejilla-prod--4">{destCat.slice(0, 4).map((x, i) => <ProductCard p={x} orden={i} />)}</div>
+      </section>
+    )}
+  </div>
+  <dialog class="visor" id="visor" aria-label="Imagen ampliada">
+    <button type="button" class="cajon-cerrar" data-cerrar aria-label="Cerrar"><Icon n="x" w="bold" /></button>
+    <img src={imgSaco(p.imagen, 1000)} alt={`Saco de ${titulo}, ampliado`} width="1000" height="1470" loading="lazy" data-img-visor />
+  </dialog>
+</Base>
+<script>
+  import { euros } from '../../lib/precios';
+  const f = document.querySelector<HTMLElement>('[data-ficha]')!;
+  const precio = +f.dataset.precio!;
+  const qty = f.querySelector<HTMLInputElement>('[data-qty]')!;
+  const imp = f.querySelector('[data-importe]')!;
+  const pintar = () => { imp.textContent = euros(precio * Math.max(1, Math.min(99, +qty.value || 1))); };
+  qty.addEventListener('input', pintar); qty.addEventListener('change', pintar);
+  const visor = document.querySelector<HTMLDialogElement>('#visor')!;
+  const principal = f.querySelector<HTMLImageElement>('[data-img-principal]')!;
+  f.querySelector('[data-ampliar]')!.addEventListener('click', () => { visor.querySelector<HTMLImageElement>('[data-img-visor]')!.src = principal.currentSrc.replace(/-(320|640)\.webp$/, '-1000.webp'); visor.showModal(); });
+  f.querySelectorAll<HTMLElement>('[data-mini]').forEach((b) => b.addEventListener('click', () => {
+    principal.srcset = ''; principal.src = b.dataset.mini!;
+    f.querySelectorAll('[data-mini]').forEach((x) => x.setAttribute('aria-current', String(x === b)));
+  }));
+</script>

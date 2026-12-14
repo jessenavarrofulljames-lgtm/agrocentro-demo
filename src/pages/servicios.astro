@@ -1,0 +1,32 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import WaBoton from '../components/WaBoton.astro';
+import { tienda } from '../../cliente/tienda.config';
+const servicios = tienda.servicios.filter((s) => s.activo);
+---
+<Base titulo="Servicios" descripcion={`Asesoramiento en alimentación animal, recogida en tienda, consulta de reparto, encargos y pedidos por WhatsApp en ${tienda.nombre}.`} activo="servicios">
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Servicios' }]} />
+    <header class="cab-pagina">
+      <h1>Servicios</h1>
+      <p>Mucho más que vender piensos: te ayudamos a elegir, te lo preparamos y, si lo necesitas, consultamos cómo hacértelo llegar.</p>
+    </header>
+    <div class="servicios-lista" style="padding-bottom:3rem">
+      {servicios.map((s) => (
+        <article class="servicio-largo" id={s.clave}>
+          <img src={`/img/fotos/${s.foto}-640.webp`} alt="" width="640" height="360" loading="lazy" decoding="async" />
+          <div class="servicio-largo-txt">
+            <Icon n={s.icono} w={s.icono === 'whatsapp-logo' ? 'fill' : 'regular'} />
+            <h2>{s.titulo}</h2>
+            <p>{s.texto}</p>
+            {s.enlace ? <a class="btn btn-borde btn-sm" href={s.enlace}>{s.cta}</a>
+              : <WaBoton origen={s.clave === 'asesoramiento' ? 'asesoramiento' : 'general'} datos={{ especie: 'mis animales' }} texto={s.cta} class="btn btn-wa btn-sm" />}
+          </div>
+        </article>
+      ))}
+    </div>
+    <p class="nota-demo" style="padding-bottom:2rem">Fotografías ilustrativas. Cada establecimiento elige qué servicios ofrece; los demás no se muestran.</p>
+  </div>
+</Base>

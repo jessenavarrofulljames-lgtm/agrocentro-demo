@@ -1,0 +1,13 @@
+---
+import { tienda } from '../../cliente/tienda.config';
+interface Props { items: { nombre: string; url?: string }[] }
+const { items } = Astro.props;
+const todos = [{ nombre: 'Inicio', url: '/' }, ...items];
+const ld = { '@context': 'https://schema.org', '@type': 'BreadcrumbList', itemListElement: todos.map((it, i) => ({ '@type': 'ListItem', position: i + 1, name: it.nombre, ...(it.url ? { item: tienda.dominio + it.url } : {}) })) };
+---
+<nav class="migas" aria-label="Estás en">
+  <ol>
+    {todos.map((it, i) => <li>{it.url && i < todos.length - 1 ? <a href={it.url}>{it.nombre}</a> : <span aria-current="page">{it.nombre}</span>}</li>)}
+  </ol>
+</nav>
+<script type="application/ld+json" set:html={JSON.stringify(ld)} />

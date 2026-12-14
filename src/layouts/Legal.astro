@@ -1,0 +1,19 @@
+---
+import Base from './Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { titulo: string; descripcion: string }
+const { titulo, descripcion } = Astro.props;
+---
+<Base titulo={titulo} descripcion={descripcion}>
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: titulo }]} />
+    <article class="texto-legal">
+      <h1>{titulo}</h1>
+      <p class="pendiente"><Icon n="info" /> Texto modelo de la plantilla. Debe adaptarse y validarse con cada establecimiento (y, si procede, con su asesoría) antes de publicar la web. {tienda.entorno === 'demo' && 'En esta demo, los datos del titular son ficticios.'}</p>
+      <p class="nota-mini">Última actualización: {tienda.legal.actualizado}</p>
+      <slot />
+    </article>
+  </div>
+</Base>

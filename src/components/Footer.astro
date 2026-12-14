@@ -1,0 +1,55 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+const c = tienda.contacto;
+const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 5);
+---
+<footer class="pie">
+  <div class="contenedor pie-in">
+    <div class="pie-col pie-marca">
+      <Logo claro />
+      <p>Piensos y alimentación para ganadería, avicultura, caballos y perros, con el asesoramiento de tu tienda de siempre.</p>
+      <p class="pie-pedidos"><Icon n="info" /> Los pedidos por la web son solicitudes: te confirmamos disponibilidad, precio final y recogida o reparto por WhatsApp. Sin pago por adelantado.</p>
+      {(tienda.redes.facebook || tienda.redes.instagram) && (
+        <p class="pie-redes">
+          {tienda.redes.facebook && <a href={tienda.redes.facebook} rel="noopener" aria-label="Facebook"><Icon n="facebook-logo" w="fill" /></a>}
+          {tienda.redes.instagram && <a href={tienda.redes.instagram} rel="noopener" aria-label="Instagram"><Icon n="instagram-logo" /></a>}
+        </p>
+      )}
+      {!tienda.redes.facebook && !tienda.redes.instagram && <p class="pie-nota">Redes sociales: se enlazan aquí cuando el establecimiento las facilita.</p>}
+    </div>
+    <div class="pie-col">
+      <h2>Productos</h2>
+      <ul>{tienda.categorias.map((cat) => <li><a href={`/${cat.clave}/`}>{cat.nombre}</a></li>)}<li><a href="/ofertas/">Ofertas</a></li><li><a href="/productos/">Todo el catálogo</a></li></ul>
+    </div>
+    <div class="pie-col">
+      <h2>Servicios</h2>
+      <ul>{servicios.map((s) => <li><a href={`/servicios/#${s.clave}`}>{s.titulo}</a></li>)}<li><a href="/consejos/">Consejos</a></li></ul>
+    </div>
+    <div class="pie-col">
+      <h2>Contacto</h2>
+      <ul class="pie-datos">
+        <li><Icon n="map-pin" /><span>{c.direccion}<br />{c.codigoPostal} {c.localidad}</span></li>
+        <li><Icon n="phone" /><a href={`tel:${c.telefonoEnlace}`} data-evento="clic_telefono">{c.telefono}</a></li>
+        <li><Icon n="envelope-simple" /><span>{c.email}</span></li>
+      </ul>
+      <h2 class="pie-h-horario">Horario</h2>
+      <ul class="pie-horario">{tienda.horario.map((h) => <li><span>{h.dias}</span><span>{h.horas}</span></li>)}</ul>
+    </div>
+  </div>
+  <div class="pie-legal">
+    <div class="contenedor pie-legal-in">
+      <p>© {new Date().getFullYear()} {tienda.nombre}. Precios orientativos con IVA incluido.</p>
+      <ul>
+        <li><a href="/condiciones-de-pedido/">Pedidos, recogida y reparto</a></li>
+        <li><a href="/aviso-legal/">Aviso legal</a></li>
+        <li><a href="/privacidad/">Privacidad</a></li>
+        <li><a href="/cookies/">Cookies</a></li>
+      </ul>
+      {tienda.creditos.texto && (tienda.creditos.enlace
+        ? <a class="pie-creditos" href={tienda.creditos.enlace} rel="noopener">{tienda.creditos.texto}</a>
+        : <span class="pie-creditos">{tienda.creditos.texto}</span>)}
+    </div>
+  </div>
+</footer>

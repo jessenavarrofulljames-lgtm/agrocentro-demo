@@ -1,0 +1,12 @@
+Fotografías y recursos gráficos de la demo agrocentro-demo (14/12/2026)
+
+Fotos (public/img/fotos/): pastor cabras (hero), ganadero vacas, caballo, almacén con encargado (almacn), almacén de pienso, ganadero haciendo pedido, agricultor.
+Origen: imágenes propias o generadas con IA aportadas por la dirección de AgroGrow, con derechos de uso confirmados el 01/12/2026 (mismo registro que la web de AgroGrow).
+Uso: ilustrativo. No representan ningún establecimiento ni cliente real.
+
+No usadas por falta de licencia o por mostrar marcas/negocios reales: agrotienda.jpg, tienda mascotas1.jpg, tienda de mascotas.jpg, imagen agrocentro tipo.jpg, la foto de prensa sin nombre, Tienda de mascotas final.jpg (solo pruebas en AgroGrow) y Atención cercana en AgroGrow.png (lleva la identidad de AgroGrow).
+
+Sacos (public/img/productos/): mockups RumiFeed, AviFeed, EquiFeed y CanFeed aportados por la dirección (14/12/2026), generados con IA. Marcas ficticias. Recortados y con el símbolo ® borrado para la web. Provisionales hasta tener una imagen por referencia (ver docs/pendientes.md).
+Cat-avicultura y cat-perros: recortes de los mockups AviFeed y CanFeed (provisional).
+
+Iconos: Phosphor Icons (licencia MIT). Tipografía: Archivo (SIL Open Font License), servida desde la propia web.

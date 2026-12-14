@@ -1,0 +1,20 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import Catalogo from '../../components/Catalogo.astro';
+import CategoryCards from '../../components/CategoryCards.astro';
+import Asesor from '../../components/Asesor.astro';
+import { productos } from '../../lib/catalogo';
+import { tienda } from '../../../cliente/tienda.config';
+---
+<Base titulo="Catálogo de piensos y alimentación animal" descripcion={`Catálogo de ${tienda.nombre}: piensos para ganadería, avicultura, caballos y perros. Filtra por especie, marca, formato y precio y prepara tu pedido por WhatsApp.`} activo="productos" evento={{ nombre: 'view_item_list', datos: { item_list_id: 'catalogo', item_list_name: 'Catálogo general' } }}>
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Catálogo' }]} />
+    <header class="cab-pagina">
+      <h1>Catálogo de productos</h1>
+      <p>Encuentra el alimento para tus animales, añádelo a tu pedido y envíanoslo por WhatsApp. Te confirmamos disponibilidad y precio final antes de prepararlo.</p>
+    </header>
+    <Catalogo lista={productos} />
+    <Asesor />
+  </div>
+</Base>

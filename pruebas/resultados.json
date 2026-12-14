@@ -1,0 +1,223 @@
+{
+  "fecha": "2026-12-14T08:50:13.079Z",
+  "base": "http://localhost:4321",
+  "total": 43,
+  "superadas": 43,
+  "resultados": [
+    {
+      "nombre": "Navegación: todas las páginas del sitemap se alcanzan desde el inicio",
+      "ok": true,
+      "detalle": "35 páginas rastreadas, 34 en el sitemap; sin alcanzar: ninguna"
+    },
+    {
+      "nombre": "Sin enlaces internos rotos",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Todas las páginas con noindex (modo demo)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Existen las 16 fichas individuales",
+      "ok": true,
+      "detalle": "16 fichas"
+    },
+    {
+      "nombre": "Fichas: H1 único, metadescripción, canónica, ALT, Open Graph, datos estructurados Product y migas",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Cada ficha muestra la imagen de su gama",
+      "ok": true,
+      "detalle": "imagen provisional por gama hasta tener las 16 individuales"
+    },
+    {
+      "nombre": "Buscador: «gallinas» encuentra resultados",
+      "ok": true,
+      "detalle": "2 resultados"
+    },
+    {
+      "nombre": "Buscador: varias palabras («caballo senior»)",
+      "ok": true,
+      "detalle": "1 resultado"
+    },
+    {
+      "nombre": "Filtro por especie (perros = 4)",
+      "ok": true,
+      "detalle": "4"
+    },
+    {
+      "nombre": "Filtro combinado especie + formato (perros 12 kg = 2)",
+      "ok": true,
+      "detalle": "2"
+    },
+    {
+      "nombre": "Limpiar filtros",
+      "ok": true,
+      "detalle": "16"
+    },
+    {
+      "nombre": "Filtro por marca (EquiFeed = 4)",
+      "ok": true,
+      "detalle": "4"
+    },
+    {
+      "nombre": "Filtro por etapa (Puesta = 2)",
+      "ok": true,
+      "detalle": "2"
+    },
+    {
+      "nombre": "Filtro de promociones",
+      "ok": true,
+      "detalle": "9"
+    },
+    {
+      "nombre": "Filtro de precio (hasta 16 €)",
+      "ok": true,
+      "detalle": "5 productos"
+    },
+    {
+      "nombre": "Ordenación por precio ascendente",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Página de categoría Avicultura con 4 productos",
+      "ok": true,
+      "detalle": "4"
+    },
+    {
+      "nombre": "Selector de cantidad e importe en ficha (2 × 15,90 = 31,80 €)",
+      "ok": true,
+      "detalle": "31,80 €"
+    },
+    {
+      "nombre": "Contador del carrito (4 unidades)",
+      "ok": true,
+      "detalle": "4"
+    },
+    {
+      "nombre": "Carrito lateral desplegable en escritorio",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Total en el carrito lateral (80,20 €)",
+      "ok": true,
+      "detalle": "80,20 €"
+    },
+    {
+      "nombre": "Persistencia tras recargar y total estimado 80,20 €",
+      "ok": true,
+      "detalle": "Total estimado80,20 €"
+    },
+    {
+      "nombre": "Mensaje de WhatsApp del pedido igual al modelo",
+      "ok": true,
+      "detalle": "\"Hola, me gustaría realizar el siguiente pedido:\\n\\n• 2 x AviFeed Gallinas ponedoras, 25 kg — 31,80 €.\\n• 1 x EquiFeed Equino mantenimiento, 20 kg — 18,50 €.\\n• 1 x CanFeed Adulto pollo y arroz, 15 kg — 29,90 €.\\n\\nTotal estimado: 80,20 €.\\nModalidad: recogida en tienda.\\nNombre: Prueba.\\nObservaciones: Lo recojo el sábado.\\n\\n¿Podéis confirmarme disponibilidad, precio definitivo y condiciones de recogida?\\nMuchas gracias.\""
+    },
+    {
+      "nombre": "Reparto exige localidad o código postal",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Demo: el envío muestra el mensaje sin abrir WhatsApp",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Evento solicitud_pedido_whatsapp registrado (no cuenta como venta)",
+      "ok": true,
+      "detalle": "begin_checkout,solicitud_pedido_whatsapp"
+    },
+    {
+      "nombre": "Modificar cantidad en el pedido (98,70 €)",
+      "ok": true,
+      "detalle": "Total estimado98,70 €"
+    },
+    {
+      "nombre": "Eliminar referencia del pedido (61,70 €)",
+      "ok": true,
+      "detalle": "Total estimado61,70 €"
+    },
+    {
+      "nombre": "Promoción por volumen: 3 sacos ponedoras → 5 % (47,70 − 2,39)",
+      "ok": true,
+      "detalle": "Subtotal (4 unidades)77,60 €Promoción gallinas: 3 sacos, 5 % de descuento−2,39 €Total estimado75,21 €"
+    },
+    {
+      "nombre": "Promoción de precio visible con precio anterior (21,90 / 23,90)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Mensaje de consulta de producto",
+      "ok": true,
+      "detalle": "Hola, estoy interesado en el producto EquiFeed Equino Sport, formato 20 kg. ¿Podéis confirmarme disponibilidad y precio?"
+    },
+    {
+      "nombre": "Mensaje de consulta de promoción",
+      "ok": true,
+      "detalle": "Hola, he visto vuestra promoción de Oferta del mes: Equino Sport y me gustaría recibir más información."
+    },
+    {
+      "nombre": "Mensaje de asesoramiento por especie",
+      "ok": true,
+      "detalle": "Hola, necesito asesoramiento sobre alimentación para caballos. ¿Podéis ayudarme?"
+    },
+    {
+      "nombre": "Móvil: barra inferior visible y sin botón flotante duplicado",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Móvil: menú hamburguesa",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Móvil: panel desplegable de filtros",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Móvil: botones con tamaño táctil suficiente (≥ 40 px)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Sin desplazamiento horizontal en 320, 375, 390, 430, 768 y 1440 px",
+      "ok": true,
+      "detalle": "{\"320\":[],\"375\":[],\"390\":[],\"430\":[],\"768\":[],\"1440\":[]}"
+    },
+    {
+      "nombre": "robots.txt bloquea la indexación en demo",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "sitemap.xml generado con las fichas",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Página 404 propia",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Datos estructurados LocalBusiness (Store) en inicio",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Sin errores de consola en todo el recorrido (salvo el 404 provocado a propósito)",
+      "ok": true,
+      "detalle": ""
+    }
+  ]
+}

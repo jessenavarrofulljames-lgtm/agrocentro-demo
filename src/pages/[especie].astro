@@ -1,0 +1,38 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Catalogo from '../components/Catalogo.astro';
+import Asesor from '../components/Asesor.astro';
+import Icon from '../components/Icon.astro';
+import PromoCard from '../components/PromoCard.astro';
+import { productos, promosVigentes } from '../lib/catalogo';
+import { tienda } from '../../cliente/tienda.config';
+export function getStaticPaths() {
+  return tienda.categorias.map((c) => ({ params: { especie: c.clave }, props: { c } }));
+}
+const { c } = Astro.props;
+const lista = productos.filter((p) => p.especie === c.clave);
+const promos = promosVigentes.filter((p) => p.especie === c.clave);
+const loc = tienda.contacto.localidad;
+---
+<Base titulo={`${c.nombre}: piensos y alimentación en ${loc}`} descripcion={`${c.intro} Prepara tu pedido en la web y envíalo por WhatsApp a ${tienda.nombre}, en ${loc}.`} activo={c.clave} imagen={`/img/fotos/${c.foto}-800.webp`} evento={{ nombre: 'view_item_list', datos: { item_list_id: c.clave, item_list_name: c.nombre } }}>
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Catálogo', url: '/productos/' }, { nombre: c.nombre }]} />
+    <header class="cab-especie">
+      <div>
+        <span class="cat-icono"><Icon n={c.icono} w="fill" /></span>
+        <h1>{c.nombre}</h1>
+        <p>{c.intro}</p>
+      </div>
+      <img src={`/img/fotos/${c.foto}-800.webp`} alt="" width="800" height="500" />
+    </header>
+    {promos.length > 0 && (
+      <section style="margin-top:1.5rem" aria-label={`Promociones de ${c.nombre.toLowerCase()}`}>
+        <div class="promos">{promos.map((pr) => <PromoCard pr={pr} />)}</div>
+      </section>
+    )}
+    <h2 class="sr">Productos</h2>
+    <div style="margin-top:1.5rem"><Catalogo lista={lista} especieFija={c.clave} /></div>
+    <Asesor especie={c.nombre.toLowerCase()} titulo={`¿Dudas con la alimentación en ${c.nombre.toLowerCase()}?`} />
+  </div>
+</Base>

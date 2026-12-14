@@ -1,0 +1,16 @@
+---
+import Base from '../../layouts/Base.astro';
+import Breadcrumbs from '../../components/Breadcrumbs.astro';
+import ArticleCard from '../../components/ArticleCard.astro';
+import { consejos } from '../../../cliente/consejos';
+---
+<Base titulo="Consejos y actualidad" descripcion="Consejos prácticos y divulgativos sobre la alimentación de gallinas, caballos, perros y ganado.">
+  <div class="contenedor" style="padding-bottom:3rem">
+    <Breadcrumbs items={[{ nombre: 'Consejos' }]} />
+    <header class="cab-pagina">
+      <h1>Consejos y actualidad</h1>
+      <p>Información práctica para cuidar de tus animales. Para recomendaciones concretas, consulta siempre con tu veterinario o con nuestro equipo.</p>
+    </header>
+    <div class="articulos">{consejos.map((a) => <ArticleCard a={a} />)}</div>
+  </div>
+</Base>

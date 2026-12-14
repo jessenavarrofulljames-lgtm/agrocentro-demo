@@ -1,0 +1,158 @@
+/**
+ * CONFIGURACIÓN DEL ESTABLECIMIENTO
+ * ---------------------------------
+ * Único archivo que hay que tocar para adaptar la plantilla a un nuevo cliente
+ * (junto con cliente/catalogo.csv, cliente/promociones.ts, cliente/consejos.ts y las imágenes).
+ * El diseño y los componentes de src/ NO se modifican para cada cliente.
+ *
+ * Todo lo que aparece aquí en esta demo es FICTICIO.
+ */
+
+export const tienda = {
+  /** 'demo' muestra la banda de demostración, bloquea la indexación y no envía mensajes a WhatsApp.
+   *  'pruebas' bloquea la indexación pero ya usa el WhatsApp real del cliente.
+   *  'produccion' solo con aprobación expresa de AgroGrow y del cliente. */
+  entorno: 'demo' as 'demo' | 'pruebas' | 'produccion',
+
+  nombre: 'Agrocentro',
+  eslogan: 'Nutrición y bienestar animal',
+  /** Ruta del logotipo dentro de public/. Vacío = logotipo de texto generado por la plantilla. */
+  logo: '',
+  /** URL pública definitiva (sin barra final). En la demo, la URL de Cloudflare. */
+  dominio: 'https://agrocentro-demo.agrogrow.workers.dev',
+
+  colores: {
+    primario: '#C8102E',
+    primarioOscuro: '#A50D24',
+    fondo: '#FFFFFF',
+    fondoSuave: '#F5F5F5',
+    textoSecundario: '#333333',
+    texto: '#202020',
+  },
+
+  contacto: {
+    telefono: '600 000 000',          // ficticio
+    telefonoEnlace: '+34600000000',   // ficticio
+    /** Número de WhatsApp Business en formato internacional sin + ni espacios. Vacío en la demo. */
+    whatsapp: '',
+    whatsappVisible: '600 000 000',   // ficticio
+    email: 'hola@agrocentro-demo.es', // ficticio (dominio no registrado)
+    direccion: 'Calle del Ejemplo, 1',
+    codigoPostal: '00000',
+    localidad: 'Villaejemplo',
+    provincia: 'Provincia de ejemplo',
+    pais: 'ES',
+    /** Coordenadas del establecimiento (para «Cómo llegar» y datos estructurados). Vacías en la demo. */
+    latitud: null as number | null,
+    longitud: null as number | null,
+  },
+
+  /** Horario. Un bloque por fila. */
+  horario: [
+    { dias: 'Lunes a viernes', horas: '8:30 a 13:30 y 16:00 a 19:30', schema: ['Mo', 'Tu', 'We', 'Th', 'Fr'], abre: '08:30', cierra: '19:30' },
+    { dias: 'Sábados', horas: '9:00 a 13:30', schema: ['Sa'], abre: '09:00', cierra: '13:30' },
+    { dias: 'Domingos y festivos', horas: 'Cerrado', schema: [], abre: '', cierra: '' },
+  ],
+
+  redes: {
+    facebook: '',
+    instagram: '',
+  },
+
+  google: {
+    /** Ficha de Google Business Profile del establecimiento. */
+    fichaUrl: '',
+    /** Enlace directo para escribir una reseña (se obtiene desde la ficha). */
+    escribirResenaUrl: '',
+  },
+
+  /** Categorías activas, en orden. Las claves deben coincidir con la columna «especie» del catálogo. */
+  categorias: [
+    { clave: 'ganaderia', nombre: 'Ganadería', icono: 'cow', foto: 'cat-ganaderia', descripcion: 'Piensos para vacuno, terneros, ovino, caprino y porcino.', intro: 'Alimentación para tu explotación: vacuno, terneros, ovino, caprino y porcino. Te ayudamos a elegir el pienso adecuado para cada etapa.' },
+    { clave: 'avicultura', nombre: 'Avicultura', icono: 'bird', foto: 'cat-avicultura', descripcion: 'Alimentación para gallinas, pollitos y pollos.', intro: 'Todo para tus gallinas ponedoras, pollitos y pollos de corral, en formatos para casa y para pequeña explotación.' },
+    { clave: 'caballos', nombre: 'Caballos', icono: 'horse', foto: 'cat-caballos', descripcion: 'Piensos y fibra para cada tipo de actividad.', intro: 'Alimentación para caballos de paseo, deporte y edad avanzada, y forrajes complementarios para su dieta diaria.' },
+    { clave: 'perros', nombre: 'Perros', icono: 'dog', foto: 'cat-perros', descripcion: 'Alimento completo para cachorros y adultos.', intro: 'Alimento seco para perros de todas las edades y niveles de actividad, de compañía, caza o trabajo.' },
+  ],
+
+  /** Servicios. «activo: false» los oculta en toda la web. */
+  servicios: [
+    { clave: 'asesoramiento', activo: true, icono: 'chat-circle-text', foto: 'cercania-mostrador', titulo: 'Asesoramiento en alimentación animal', texto: 'Te orientamos para elegir el alimento adecuado según la especie, la edad y la actividad de tus animales.', cta: 'Pedir asesoramiento' },
+    { clave: 'venta', activo: true, icono: 'grains', foto: 'almacen', titulo: 'Venta de piensos y complementos', texto: 'Piensos para ganadería, avicultura, caballos y perros, con stock en tienda de las referencias habituales.', cta: 'Ver catálogo', enlace: '/productos/' },
+    { clave: 'recogida', activo: true, icono: 'storefront', foto: 'almacen', titulo: 'Recogida en tienda', texto: 'Haz tu pedido por WhatsApp y recógelo en el mostrador cuando te confirmemos que está preparado.', cta: 'Hacer un pedido', enlace: '/pedido/' },
+    { clave: 'reparto', activo: true, icono: 'truck', foto: 'ganadero', titulo: 'Consulta de reparto a domicilio', texto: 'Consúltanos si llegamos a tu localidad y en qué condiciones. Te lo confirmamos antes de preparar el pedido.', cta: 'Consultar reparto' },
+    { clave: 'encargos', activo: true, icono: 'package', foto: 'almacen', titulo: 'Encargos especiales', texto: '¿Buscas un producto o un formato que no ves en el catálogo? Dinos cuál y te decimos si podemos traerlo.', cta: 'Hacer un encargo' },
+    { clave: 'pequenos', activo: true, icono: 'farm', foto: 'rebano', titulo: 'Atención a pequeños productores', texto: 'Gallinas en casa, un par de caballos o un pequeño rebaño: te atendemos igual de bien.', cta: 'Hablar con la tienda' },
+    { clave: 'profesionales', activo: true, icono: 'handshake', foto: 'ganadero', titulo: 'Atención a profesionales', texto: 'Para explotaciones y centros hípicos: pedidos recurrentes y consulta de cantidades.', cta: 'Contactar' },
+    { clave: 'whatsapp', activo: true, icono: 'whatsapp-logo', foto: 'pedido-movil', titulo: 'Pedidos por WhatsApp', texto: 'Prepara tu pedido en la web y envíanoslo por WhatsApp. Sin registrarte y sin pagar por adelantado.', cta: 'Cómo funciona', enlace: '/pedido/' },
+  ],
+
+  /** Opciones de entrega que aparecen en el pedido. */
+  entrega: {
+    recogida: true,
+    reparto: true,
+    textoRecogida: 'Te avisamos por WhatsApp cuando el pedido esté preparado. Pagas al recogerlo en la tienda.',
+    textoReparto: 'Consulta si repartimos en tu zona. Te confirmamos condiciones y coste antes de preparar el pedido.',
+  },
+
+  /** Precios: se muestran con impuestos incluidos. El establecimiento confirma siempre el precio final. */
+  precios: {
+    moneda: 'EUR',
+    impuestosIncluidos: true,
+    nota: 'Precios orientativos con IVA incluido. El establecimiento confirma disponibilidad y precio final antes de preparar el pedido.',
+  },
+
+  /** Mensajes predefinidos de WhatsApp según el origen. {producto}, {formato}, {campana}, {especie}. */
+  mensajes: {
+    producto: 'Hola, estoy interesado en el producto {producto}, formato {formato}. ¿Podéis confirmarme disponibilidad y precio?',
+    promocion: 'Hola, he visto vuestra promoción de {campana} y me gustaría recibir más información.',
+    asesoramiento: 'Hola, necesito asesoramiento sobre alimentación para {especie}. ¿Podéis ayudarme?',
+    general: 'Hola, os escribo desde vuestra web. ',
+  },
+
+  /** Datos legales del titular. En la demo son ficticios. Validar con el cliente antes de publicar. */
+  legal: {
+    titular: 'Agrocentro Ejemplo, S.L. (ficticio)',
+    nif: 'B00000000 (ficticio)',
+    domicilio: 'Calle del Ejemplo, 1, 00000 Villaejemplo',
+    registro: 'Datos registrales pendientes',
+    email: 'hola@agrocentro-demo.es',
+    actualizado: '14/12/2026',
+  },
+
+  seo: {
+    tituloInicio: 'Agrocentro · Piensos y alimentación animal en Villaejemplo',
+    descripcionInicio: 'Piensos y alimentación para ganadería, avicultura, caballos y perros. Prepara tu pedido en la web y envíalo por WhatsApp. Recogida en tienda.',
+    imagenCompartir: '/img/fotos/hero-campo-1600.webp',
+  },
+
+  analitica: {
+    /** ID de medición de Google Analytics 4 (G-XXXX). Vacío = sin analítica ni banner de cookies. */
+    ga4: '',
+    /** Token de Cloudflare Web Analytics (sin cookies). */
+    cloudflare: '',
+    /** Código de verificación de Google Search Console (meta). */
+    searchConsole: '',
+  },
+
+  /** Bloques de la página de inicio. Quitar de la lista para ocultarlos. */
+  inicio: ['hero', 'categorias', 'destacados', 'promociones', 'servicios', 'cercania', 'consejos', 'resenas', 'ubicacion'],
+
+  /** Carrusel del inicio: una diapositiva = banner estático; varias = carrusel. */
+  banners: [
+    {
+      titulo: 'Nutrición animal para un campo más fuerte',
+      texto: 'Piensos, complementos y soluciones para ganadería, avicultura, caballos y mascotas. Todo lo que necesitas para tus animales, con el asesoramiento de tu tienda de confianza.',
+      foto: 'hero-campo',
+      sacos: ['rumifeed', 'avifeed', 'equifeed', 'canfeed'],
+      botones: [
+        { texto: 'Ver catálogo', enlace: '/productos/' },
+        { texto: 'Hablar con un especialista', whatsapp: 'asesoramiento' },
+      ],
+    },
+  ],
+
+  /** Enlace discreto en el pie. Vacío para ocultarlo. */
+  creditos: { texto: 'Desarrollado por AgroGrow', enlace: '' },
+};
+
+export type Tienda = typeof tienda;

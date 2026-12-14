@@ -1,0 +1,18 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Ubicacion from '../components/Ubicacion.astro';
+import Asesor from '../components/Asesor.astro';
+import { tienda } from '../../cliente/tienda.config';
+---
+<Base titulo="Contacto y ubicación" descripcion={`Dirección, horario, teléfono y WhatsApp de ${tienda.nombre} en ${tienda.contacto.localidad}. Cómo llegar a la tienda.`} activo="contacto">
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Contacto' }]} />
+    <header class="cab-pagina">
+      <h1>Contacto y ubicación</h1>
+      <p>La forma más rápida de hablar con nosotros es WhatsApp. También puedes llamarnos o venir a la tienda.</p>
+    </header>
+    <Ubicacion titulo={false} />
+    <Asesor />
+  </div>
+</Base>

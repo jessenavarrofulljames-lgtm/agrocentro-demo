@@ -1,0 +1,14 @@
+// Despliegue en Cloudflare (Worker con archivos estáticos, sin código de servidor ni costes).
+// Demo comercial: se publica SOLO en agrocentro-demo.agrogrow.workers.dev. No añadir dominios ni rutas sin aprobación de AgroGrow.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "agrocentro-demo",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./dist",
+    "not_found_handling": "404-page",
+    "html_handling": "auto-trailing-slash"
+  },
+  "workers_dev": true,
+  "preview_urls": true
+}

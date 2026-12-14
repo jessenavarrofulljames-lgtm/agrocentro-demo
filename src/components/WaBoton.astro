@@ -1,0 +1,12 @@
+---
+/** Botón o enlace de WhatsApp. El navegador compone el mensaje según el origen (data-wa) y, en la demo, lo muestra sin enviarlo. */
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { origen: 'producto' | 'promocion' | 'asesoramiento' | 'general'; datos?: Record<string, string>; texto?: string; class?: string; evento?: string }
+const { origen, datos = {}, texto = 'WhatsApp', class: cls = 'btn btn-wa', evento } = Astro.props;
+const base = tienda.contacto.whatsapp ? `https://wa.me/${tienda.contacto.whatsapp}` : '#whatsapp-demo';
+const attrs = Object.fromEntries(Object.entries(datos).map(([k, v]) => [`data-${k}`, v]));
+---
+<a href={base} class={cls} data-wa={origen} data-evento={evento} {...attrs} rel="noopener" target={tienda.contacto.whatsapp ? '_blank' : undefined}>
+  <Icon n="whatsapp-logo" w="fill" /><span>{texto}</span>
+</a>

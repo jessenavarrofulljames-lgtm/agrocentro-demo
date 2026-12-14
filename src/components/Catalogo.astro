@@ -1,0 +1,155 @@
+---
+import ProductCard from './ProductCard.astro';
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+import { type Producto, precioDe, promosDeProducto } from '../lib/catalogo';
+interface Props { lista: Producto[]; especieFija?: string }
+const { lista, especieFija } = Astro.props;
+const uniq = <T,>(a: T[]) => [...new Set(a)];
+const cuenta = (f: (p: Producto) => boolean) => lista.filter(f).length;
+const especies = tienda.categorias.filter((c) => lista.some((p) => p.especie === c.clave));
+const gamas = uniq(lista.map((p) => p.gama));
+const formatos = uniq(lista.map((p) => p.kg)).sort((a, b) => a - b);
+const etapas = uniq(lista.map((p) => p.etapa));
+const maxPrecio = Math.ceil(Math.max(...lista.map((p) => precioDe(p).precio)));
+---
+<div class="catalogo" data-catalogo data-max={maxPrecio}>
+  <div class="filtros" id="filtros" data-filtros aria-label="Filtros">
+    <div class="filtros-cab-movil">
+      <h2>Filtrar</h2>
+      <button type="button" class="cajon-cerrar" data-cerrar-filtros aria-label="Cerrar filtros"><Icon n="x" w="bold" /></button>
+    </div>
+    {!especieFija && (
+      <fieldset class="filtro"><legend>Especie</legend>
+        {especies.map((c) => <label><input type="checkbox" name="especie" value={c.clave} data-etq={c.nombre} /> {c.nombre}<span class="cuenta">{cuenta((p) => p.especie === c.clave)}</span></label>)}
+      </fieldset>
+    )}
+    <fieldset class="filtro"><legend>Marca</legend>
+      {gamas.map((g) => <label><input type="checkbox" name="gama" value={g} data-etq={g} /> {g}<span class="cuenta">{cuenta((p) => p.gama === g)}</span></label>)}
+    </fieldset>
+    <fieldset class="filtro"><legend>Etapa o finalidad</legend>
+      {etapas.map((e) => <label><input type="checkbox" name="etapa" value={e} data-etq={e} /> {e}<span class="cuenta">{cuenta((p) => p.etapa === e)}</span></label>)}
+    </fieldset>
+    <fieldset class="filtro"><legend>Formato</legend>
+      {formatos.map((k) => <label><input type="checkbox" name="kg" value={String(k)} data-etq={`${String(k).replace('.', ',')} kg`} /> {String(k).replace('.', ',')} kg<span class="cuenta">{cuenta((p) => p.kg === k)}</span></label>)}
+    </fieldset>
+    <fieldset class="filtro"><legend>Precio</legend>
+      <label for="f-max" style="justify-content:space-between">Hasta <strong data-max-txt>{maxPrecio} €</strong></label>
+      <input id="f-max" type="range" name="max" min="5" max={maxPrecio} step="1" value={maxPrecio} />
+    </fieldset>
+    <fieldset class="filtro"><legend>Promociones</legend>
+      <label><input type="checkbox" name="promo" value="1" data-etq="En promoción" /> Solo productos en promoción<span class="cuenta">{cuenta((p) => promosDeProducto(p).length > 0)}</span></label>
+    </fieldset>
+    <button type="button" class="boton-limpiar" data-limpiar>Limpiar filtros</button>
+    <div class="filtros-pie-movil">
+      <button type="button" class="btn btn-borde" data-limpiar>Limpiar</button>
+      <button type="button" class="btn btn-rojo" data-cerrar-filtros>Ver <span data-num-boton>{lista.length}</span> productos</button>
+    </div>
+  </div>
+
+  <div>
+    <div class="barra-resultados">
+      <form class="buscador" role="search" data-buscar-cat onsubmit="return false">
+        <label class="sr" for="q-cat">Buscar en el catálogo</label>
+        <input id="q-cat" type="search" name="q" placeholder="Buscar por nombre, marca o especie…" autocomplete="off" />
+        <button type="submit" aria-label="Buscar"><Icon n="magnifying-glass" w="bold" /></button>
+      </form>
+      <button type="button" class="btn btn-borde btn-sm filtros-boton" data-abrir-filtros aria-controls="filtros"><Icon n="sliders-horizontal" w="bold" /><span>Filtros</span></button>
+      <p class="resultados-num" aria-live="polite"><span data-num>{lista.length}</span> <span data-num-txt>productos</span></p>
+      <label class="orden">Ordenar
+        <select name="orden" data-orden>
+          <option value="relevancia">Relevancia</option>
+          <option value="precio-asc">Precio: de menor a mayor</option>
+          <option value="precio-desc">Precio: de mayor a menor</option>
+          <option value="novedades">Novedades</option>
+        </select>
+      </label>
+    </div>
+    <div class="chips" data-chips></div>
+    <div class="rejilla-prod" data-rejilla>
+      {lista.map((p, i) => <ProductCard p={p} orden={i} h="h2" />)}
+    </div>
+    <div class="sin-resultados" data-vacio hidden>
+      <p><strong>No hay productos con esos filtros.</strong></p>
+      <p>Prueba a quitar algún filtro o pregúntanos: puede que podamos conseguirlo por encargo.</p>
+      <button type="button" class="btn btn-rojo" data-limpiar>Limpiar filtros</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  import { evento } from '../scripts/app';
+  const raiz = document.querySelector<HTMLElement>('[data-catalogo]')!;
+  const filtros = raiz.querySelector<HTMLElement>('[data-filtros]')!;
+  const rejilla = raiz.querySelector<HTMLElement>('[data-rejilla]')!;
+  const tarjetas = Array.from(rejilla.querySelectorAll<HTMLElement>('[data-prod]'));
+  const q = raiz.querySelector<HTMLInputElement>('#q-cat')!;
+  const orden = raiz.querySelector<HTMLSelectElement>('[data-orden]')!;
+  const max = raiz.querySelector<HTMLInputElement>('input[name="max"]')!;
+  const maxTot = +raiz.dataset.max!;
+  const norm = (s: string) => s.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().trim();
+  const marcados = (n: string) => Array.from(filtros.querySelectorAll<HTMLInputElement>(`input[name="${n}"]:checked`)).map((i) => i.value);
+
+  // Estado inicial desde la URL (?q=, ?especie=, ?promo=1…)
+  const u = new URLSearchParams(location.search);
+  if (u.get('q')) q.value = u.get('q')!;
+  for (const n of ['especie', 'gama', 'etapa', 'kg', 'promo']) u.getAll(n).forEach((v) => { const i = filtros.querySelector<HTMLInputElement>(`input[name="${n}"][value="${CSS.escape(v)}"]`); if (i) i.checked = true; });
+  if (u.get('max')) max.value = u.get('max')!;
+  if (u.get('orden')) orden.value = u.get('orden')!;
+
+  let ultimaBusqueda = '';
+  function aplicar(registrar = true) {
+    const f = { especie: marcados('especie'), gama: marcados('gama'), etapa: marcados('etapa'), kg: marcados('kg'), promo: marcados('promo').length > 0, max: +max.value, q: norm(q.value) };
+    const palabras = f.q.split(/\s+/).filter(Boolean);
+    let n = 0;
+    for (const t of tarjetas) {
+      const d = t.dataset;
+      const ok = (!f.especie.length || f.especie.includes(d.especie!)) && (!f.gama.length || f.gama.includes(d.gama!)) && (!f.etapa.length || f.etapa.includes(d.etapa!))
+        && (!f.kg.length || f.kg.includes(d.kg!)) && (!f.promo || d.promo === '1') && +d.precio! <= f.max + 0.001
+        && palabras.every((w) => norm(d.texto!).includes(w));
+      t.hidden = !ok; if (ok) n++;
+    }
+    const o = orden.value;
+    const ord = [...tarjetas].sort((a, b) => o === 'precio-asc' ? +a.dataset.precio! - +b.dataset.precio! : o === 'precio-desc' ? +b.dataset.precio! - +a.dataset.precio! : o === 'novedades' ? b.dataset.fecha!.localeCompare(a.dataset.fecha!) || +a.dataset.orden! - +b.dataset.orden! : +a.dataset.orden! - +b.dataset.orden!);
+    ord.forEach((t) => rejilla.appendChild(t));
+    raiz.querySelector('[data-num]')!.textContent = String(n);
+    raiz.querySelector('[data-num-txt]')!.textContent = n === 1 ? 'producto' : 'productos';
+    raiz.querySelector('[data-num-boton]')!.textContent = String(n);
+    raiz.querySelector<HTMLElement>('[data-vacio]')!.hidden = n > 0;
+    raiz.querySelector('[data-max-txt]')!.textContent = `${max.value} €`;
+    // Chips de filtros activos
+    const chips: string[] = [];
+    filtros.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked').forEach((i) => chips.push(`<button type="button" class="chip" data-chip-name="${i.name}" data-chip-value="${i.value}">${i.dataset.etq} <span aria-hidden="true">✕</span><span class="sr"> (quitar filtro)</span></button>`));
+    if (+max.value < maxTot) chips.push(`<button type="button" class="chip" data-chip-name="max">Hasta ${max.value} € <span aria-hidden="true">✕</span></button>`);
+    if (f.q) chips.push(`<button type="button" class="chip" data-chip-name="q">«${q.value.replace(/[<>&"]/g, '')}» <span aria-hidden="true">✕</span></button>`);
+    raiz.querySelector('[data-chips]')!.innerHTML = chips.join('');
+    // URL compartible
+    const p = new URLSearchParams();
+    if (q.value.trim()) p.set('q', q.value.trim());
+    (['especie', 'gama', 'etapa', 'kg'] as const).forEach((k) => (f[k] as string[]).forEach((v) => p.append(k, v)));
+    if (f.promo) p.set('promo', '1'); if (+max.value < maxTot) p.set('max', max.value); if (o !== 'relevancia') p.set('orden', o);
+    history.replaceState(null, '', `${location.pathname}${p.toString() ? `?${p}` : ''}`);
+    if (registrar && f.q && f.q !== ultimaBusqueda) { ultimaBusqueda = f.q; evento('search', { search_term: f.q, resultados: n }); }
+  }
+  let tq: number;
+  q.addEventListener('input', () => { clearTimeout(tq); tq = window.setTimeout(aplicar, 250); });
+  filtros.addEventListener('change', () => aplicar());
+  max.addEventListener('input', () => aplicar());
+  orden.addEventListener('change', () => aplicar());
+  raiz.addEventListener('click', (e) => {
+    const t = e.target as HTMLElement;
+    const chip = t.closest<HTMLElement>('[data-chip-name]');
+    if (chip) {
+      const n = chip.dataset.chipName!;
+      if (n === 'max') max.value = String(maxTot); else if (n === 'q') q.value = '';
+      else { const i = filtros.querySelector<HTMLInputElement>(`input[name="${n}"][value="${CSS.escape(chip.dataset.chipValue!)}"]`); if (i) i.checked = false; }
+      aplicar(); return;
+    }
+    if (t.closest('[data-limpiar]')) { filtros.querySelectorAll<HTMLInputElement>('input[type="checkbox"]').forEach((i) => (i.checked = false)); max.value = String(maxTot); q.value = ''; orden.value = 'relevancia'; aplicar(); }
+    if (t.closest('[data-abrir-filtros]')) { filtros.classList.add('abierto'); document.body.style.overflow = 'hidden'; filtros.querySelector<HTMLElement>('[data-cerrar-filtros]')?.focus(); }
+    if (t.closest('[data-cerrar-filtros]')) { filtros.classList.remove('abierto'); document.body.style.overflow = ''; raiz.querySelector<HTMLElement>('[data-abrir-filtros]')?.focus(); }
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && filtros.classList.contains('abierto')) { filtros.classList.remove('abierto'); document.body.style.overflow = ''; } });
+  aplicar(false);
+  if (q.value) { ultimaBusqueda = norm(q.value); evento('search', { search_term: ultimaBusqueda }); }
+</script>

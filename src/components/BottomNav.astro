@@ -1,0 +1,14 @@
+---
+import Icon from './Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { activo?: string }
+const { activo = '' } = Astro.props;
+const wa = tienda.contacto.whatsapp ? `https://wa.me/${tienda.contacto.whatsapp}` : '#whatsapp-demo';
+---
+<nav class="barra-movil" aria-label="Accesos rápidos">
+  <a href="/" class:list={{ activo: activo === 'inicio' }}><Icon n="house" w={activo === 'inicio' ? 'fill' : 'regular'} /><span>Inicio</span></a>
+  <a href="/productos/" class:list={{ activo: activo === 'productos' || tienda.categorias.some((c) => c.clave === activo) }}><Icon n="squares-four" /><span>Catálogo</span></a>
+  <a href="/ofertas/" class:list={{ activo: activo === 'ofertas' }}><Icon n="tag" /><span>Ofertas</span></a>
+  <a href={wa} class="barra-wa" data-wa="general" data-evento="clic_whatsapp"><Icon n="whatsapp-logo" w="fill" /><span>WhatsApp</span></a>
+  <a href="/pedido/" class:list={{ activo: activo === 'pedido' }}><span class="barra-carrito"><Icon n="shopping-cart" /><span class="contador" data-contador>0</span></span><span>Mi pedido</span></a>
+</nav>

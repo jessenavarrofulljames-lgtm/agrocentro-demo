@@ -1,0 +1,123 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Icon from '../components/Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+---
+<Base titulo="Mi pedido" descripcion="Revisa tu pedido, elige recogida en tienda o consulta de reparto y envíanoslo por WhatsApp." activo="pedido">
+  <div class="contenedor">
+    <Breadcrumbs items={[{ nombre: 'Mi pedido' }]} />
+    <header class="cab-pagina">
+      <h1>Mi pedido</h1>
+      <ol class="pasos-pedido">
+        <li>Revisa los productos y las cantidades.</li>
+        <li>Elige recogida en tienda o consulta de reparto y escribe tu nombre.</li>
+        <li>Envíanos el pedido por WhatsApp. Te confirmamos disponibilidad, precio final y entrega. No pagas nada por adelantado.</li>
+      </ol>
+    </header>
+    <div class="pedido" data-pedido>
+      <section class="caja" aria-labelledby="t-lineas">
+        <h2 id="t-lineas">Productos</h2>
+        <div data-lineas aria-live="polite"></div>
+        <div class="resumen-filas" data-resumen></div>
+        <p class="nota-mini" style="margin-top:.75rem">{tienda.precios.nota}</p>
+        <div class="acciones" style="margin-top:1rem">
+          <a class="btn btn-borde btn-sm" href="/productos/"><Icon n="arrow-left" w="bold" /><span>Seguir comprando</span></a>
+          <button type="button" class="btn btn-borde btn-sm" data-vaciar><Icon n="trash" /><span>Vaciar pedido</span></button>
+        </div>
+      </section>
+
+      <section class="caja" aria-labelledby="t-datos" data-formulario>
+        <h2 id="t-datos">Datos del pedido</h2>
+        <form data-form-pedido novalidate>
+          <fieldset class="opciones-entrega">
+            <legend class="sr">Modalidad de entrega</legend>
+            {tienda.entrega.recogida && (
+              <label class="opcion"><input type="radio" name="modalidad" value="recogida" checked />
+                <span><strong>Recogida en tienda</strong><span>{tienda.entrega.textoRecogida}</span></span></label>
+            )}
+            {tienda.entrega.reparto && (
+              <label class="opcion"><input type="radio" name="modalidad" value="reparto" checked={!tienda.entrega.recogida} />
+                <span><strong>Consultar reparto a domicilio</strong><span>{tienda.entrega.textoReparto}</span></span></label>
+            )}
+          </fieldset>
+          <div class="campo">
+            <label for="p-nombre">Nombre</label>
+            <input id="p-nombre" name="nombre" type="text" autocomplete="name" required maxlength="80" aria-describedby="e-nombre" />
+            <span class="error-campo" id="e-nombre" hidden>Escribe tu nombre para que sepamos de quién es el pedido.</span>
+          </div>
+          <div class="campo" data-campo-localidad hidden>
+            <label for="p-localidad">Localidad o código postal</label>
+            <input id="p-localidad" name="localidad" type="text" autocomplete="postal-code" maxlength="80" aria-describedby="e-localidad" />
+            <span class="error-campo" id="e-localidad" hidden>Indica tu localidad o código postal para consultar el reparto.</span>
+          </div>
+          <div class="campo">
+            <label for="p-obs">Observaciones <small>(opcional)</small></label>
+            <textarea id="p-obs" name="observaciones" maxlength="500" placeholder="Por ejemplo: lo recojo el sábado por la mañana."></textarea>
+          </div>
+          <div class="campo">
+            <label for="p-mensaje">Mensaje que vas a enviar</label>
+            <small>Puedes revisarlo aquí y también en WhatsApp antes de enviarlo.</small>
+            <textarea id="p-mensaje" class="vista-mensaje" readonly data-vista></textarea>
+          </div>
+          <button type="submit" class="btn btn-wa btn-grande btn-bloque"><Icon n="whatsapp-logo" w="fill" /><span>Enviar mi pedido por WhatsApp</span></button>
+          <p class="nota-mini" style="margin-top:.75rem">Al enviarlo nos haces una solicitud, no un pedido confirmado. Solo usamos tu nombre y tus datos para responderte por WhatsApp. <a href="/privacidad/">Privacidad</a>.</p>
+        </form>
+      </section>
+    </div>
+    <div class="vacio-msg caja" data-vacio-pedido hidden style="margin-bottom:3rem">
+      <Icon n="shopping-cart" />
+      <p><strong>Tu pedido está vacío.</strong></p>
+      <p>Añade productos desde el catálogo o pregúntanos por WhatsApp lo que necesitas.</p>
+      <a class="btn btn-rojo" href="/productos/">Ver catálogo</a>
+    </div>
+  </div>
+</Base>
+<script>
+  import { carrito, lineaHtml, abrirWhatsApp, evento } from '../scripts/app';
+  import { euros } from '../lib/precios';
+  import { mensajePedido, type DatosPedido } from '../lib/mensaje';
+  const raiz = document.querySelector<HTMLElement>('[data-pedido]')!;
+  const vacio = document.querySelector<HTMLElement>('[data-vacio-pedido]')!;
+  const form = raiz.querySelector<HTMLFormElement>('[data-form-pedido]')!;
+  const vista = raiz.querySelector<HTMLTextAreaElement>('[data-vista]')!;
+  const locCampo = raiz.querySelector<HTMLElement>('[data-campo-localidad]')!;
+  const OBS = 'agrocentro-pedido-datos';
+  try { const d = JSON.parse(sessionStorage.getItem(OBS) || '{}'); for (const k of ['nombre', 'localidad', 'observaciones']) if (d[k]) (form.elements.namedItem(k) as HTMLInputElement).value = d[k]; if (d.modalidad) (form.querySelector(`input[value="${d.modalidad}"]`) as HTMLInputElement | null)?.click(); } catch {}
+  const datos = (): DatosPedido => {
+    const fd = new FormData(form);
+    return { modalidad: (fd.get('modalidad') as 'recogida' | 'reparto') || 'recogida', nombre: String(fd.get('nombre') || ''), localidad: String(fd.get('localidad') || ''), observaciones: String(fd.get('observaciones') || '') };
+  };
+  function pintar() {
+    const r = carrito.resumen();
+    raiz.hidden = r.detalle.length === 0; vacio.hidden = r.detalle.length > 0;
+    const foco = document.activeElement as HTMLElement | null; const focoSku = foco?.dataset?.lineaQty;
+    raiz.querySelector('[data-lineas]')!.innerHTML = `<ul class="lineas">${r.detalle.map((l) => lineaHtml(l)).join('')}</ul>`;
+    if (focoSku) raiz.querySelector<HTMLElement>(`[data-linea-qty="${focoSku}"]`)?.focus();
+    raiz.querySelector('[data-resumen]')!.innerHTML = `<p><span>Subtotal (${r.unidades} ${r.unidades === 1 ? 'unidad' : 'unidades'})</span><span>${euros(r.subtotal)}</span></p>`
+      + r.descuentos.map((d) => `<p class="descuento"><span>${d.promo.titulo}</span><span>−${euros(d.importe)}</span></p>`).join('')
+      + `<p class="resumen-total"><strong>Total estimado</strong><strong>${euros(r.total)}</strong></p>`;
+    const d = datos();
+    locCampo.hidden = d.modalidad !== 'reparto';
+    vista.value = mensajePedido(r, d);
+    sessionStorage.setItem(OBS, JSON.stringify(d));
+  }
+  form.addEventListener('input', pintar);
+  form.addEventListener('change', pintar);
+  document.addEventListener('carrito', pintar);
+  raiz.querySelector('[data-vaciar]')!.addEventListener('click', () => { if (confirm('¿Quieres vaciar el pedido?')) { carrito.vaciar(); } });
+  let iniciado = false;
+  form.addEventListener('focusin', () => { if (!iniciado) { iniciado = true; const r = carrito.resumen(); evento('begin_checkout', { currency: 'EUR', value: r.total, unidades: r.unidades }); } });
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const d = datos(); let ok = true;
+    const eN = document.getElementById('e-nombre')!, eL = document.getElementById('e-localidad')!;
+    eN.hidden = !!d.nombre.trim(); if (!d.nombre.trim()) { ok = false; (form.elements.namedItem('nombre') as HTMLInputElement).setAttribute('aria-invalid', 'true'); }
+    else (form.elements.namedItem('nombre') as HTMLInputElement).removeAttribute('aria-invalid');
+    const faltaLoc = d.modalidad === 'reparto' && !d.localidad.trim(); eL.hidden = !faltaLoc; if (faltaLoc) ok = false;
+    if (!ok) { (form.querySelector('[aria-invalid="true"], #p-localidad') as HTMLElement)?.focus(); return; }
+    const r = carrito.resumen();
+    abrirWhatsApp(mensajePedido(r, d), 'pedido', { value: r.total, currency: 'EUR', unidades: r.unidades, modalidad: d.modalidad });
+  });
+  pintar();
+</script>

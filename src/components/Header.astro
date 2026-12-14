@@ -1,0 +1,57 @@
+---
+import Logo from './Logo.astro';
+import Icon from './Icon.astro';
+import WaBoton from './WaBoton.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { activo?: string }
+const { activo = '' } = Astro.props;
+const menu = [
+  { k: 'inicio', t: 'Inicio', u: '/' },
+  { k: 'productos', t: 'Productos', u: '/productos/' },
+  ...tienda.categorias.map((c) => ({ k: c.clave, t: c.nombre, u: `/${c.clave}/` })),
+  { k: 'ofertas', t: 'Ofertas', u: '/ofertas/' },
+  { k: 'servicios', t: 'Servicios', u: '/servicios/' },
+  { k: 'nosotros', t: 'Nosotros', u: '/nosotros/' },
+];
+---
+<header class="cab" id="cabecera">
+  <div class="cab-sup">
+    <div class="contenedor cab-sup-in">
+      <Logo />
+      <ul class="cab-confianza">
+        <li><Icon n="map-pin" /><span>Tu tienda agroganadera<br />de confianza</span></li>
+        <li><Icon n="chat-circle-text" /><span>Asesoramiento<br />especializado</span></li>
+        <li><Icon n="storefront" /><span>Pide por WhatsApp<br />y recoge en tienda</span></li>
+      </ul>
+      <a class="cab-tel" href={`tel:${tienda.contacto.telefonoEnlace}`} data-evento="clic_telefono">
+        <Icon n="phone" w="fill" /><span><small>¿Te ayudamos?</small><strong>{tienda.contacto.telefono}</strong></span>
+      </a>
+      <WaBoton origen="asesoramiento" texto="WhatsApp" class="btn btn-wa cab-wa" datos={{ especie: 'mis animales' }} evento="clic_asesoramiento" />
+      <a class="btn btn-rojo cab-contacto" href="/contacto/"><Icon n="envelope-simple" w="bold" /><span>Contacto</span></a>
+      <button type="button" class="cab-icono cab-buscar-movil" aria-controls="buscador-cab" aria-expanded="false" data-toggle-buscar>
+        <Icon n="magnifying-glass" w="bold" /><span class="sr">Buscar productos</span>
+      </button>
+      <button type="button" class="cab-icono cab-hamburguesa" aria-controls="menu-principal" aria-expanded="false" data-toggle-menu>
+        <Icon n="list" w="bold" /><span class="sr">Menú</span>
+      </button>
+    </div>
+  </div>
+  <nav class="cab-nav" aria-label="Principal">
+    <div class="contenedor cab-nav-in">
+      <ul class="menu" id="menu-principal">
+        {menu.map((m) => <li><a href={m.u} aria-current={m.k === activo ? 'page' : undefined} class:list={{ activo: m.k === activo }}>{m.t}</a></li>)}
+        <li class="menu-extra"><a href="/consejos/">Consejos</a></li>
+        <li class="menu-extra"><a href="/contacto/">Contacto y ubicación</a></li>
+      </ul>
+      <form class="buscador" id="buscador-cab" action="/productos/" method="get" role="search">
+        <label class="sr" for="q-cab">Buscar productos</label>
+        <input id="q-cab" name="q" type="search" placeholder="Buscar productos…" autocomplete="off" />
+        <button type="submit" aria-label="Buscar"><Icon n="magnifying-glass" w="bold" /></button>
+      </form>
+      <a class="cab-carrito" href="/pedido/" data-abrir-cajon aria-label="Mi pedido">
+        <Icon n="shopping-cart" w="bold" /><span class="contador" data-contador aria-live="polite">0</span>
+        <span class="cab-carrito-txt">Mi pedido</span>
+      </a>
+    </div>
+  </nav>
+</header>

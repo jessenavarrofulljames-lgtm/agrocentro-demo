@@ -1,0 +1,50 @@
+---
+import Icon from './Icon.astro';
+import WaBoton from './WaBoton.astro';
+import { tienda } from '../../cliente/tienda.config';
+interface Props { titulo?: boolean }
+const { titulo = true } = Astro.props;
+const c = tienda.contacto;
+const destino = c.latitud ? `${c.latitud},${c.longitud}` : `${c.direccion}, ${c.codigoPostal} ${c.localidad}`;
+const comoLlegar = tienda.entorno === 'demo' ? '#como-llegar-demo' : `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(destino)}`;
+---
+<div class="ubicacion">
+  <div>
+    {titulo && <><p class="antetitulo">Ven a vernos</p><h2>Ubicación y contacto</h2></>}
+    <div class="foto-pendiente" style="margin-bottom:1.25rem">
+      <Icon n="storefront" />
+      <span><strong>Fotografía exterior del establecimiento</strong><br />Pendiente: la aporta cada cliente.</span>
+    </div>
+    <ul class="datos-lista">
+      <li><Icon n="map-pin" /><span><strong>Dirección</strong>{c.direccion}, {c.codigoPostal} {c.localidad} ({c.provincia})</span></li>
+      <li><Icon n="phone" /><span><strong>Teléfono</strong><a href={`tel:${c.telefonoEnlace}`} data-evento="clic_telefono">{c.telefono}</a></span></li>
+      <li><Icon n="whatsapp-logo" /><span><strong>WhatsApp Business</strong>{c.whatsappVisible}</span></li>
+      <li><Icon n="clock" /><span><strong>Horario</strong>
+        <table class="horario-tabla"><tbody>{tienda.horario.map((h) => <tr><th scope="row">{h.dias}</th><td>{h.horas}</td></tr>)}</tbody></table>
+      </span></li>
+    </ul>
+    <div class="acciones">
+      <a class="btn btn-rojo" href={comoLlegar} data-evento="clic_como_llegar" data-demo-enlace={tienda.entorno === 'demo' ? 'mapa' : undefined} rel="noopener" target={tienda.entorno === 'demo' ? undefined : '_blank'}><Icon n="navigation-arrow" w="fill" /><span>Cómo llegar</span></a>
+      <a class="btn btn-borde" href={`tel:${c.telefonoEnlace}`} data-evento="clic_telefono"><Icon n="phone" w="bold" /><span>Llamar</span></a>
+      <WaBoton origen="general" texto="WhatsApp" />
+    </div>
+    {tienda.entorno === 'demo' && <p class="nota-demo" style="margin-top:.75rem">Dirección, teléfono y horario ficticios. No corresponden a ningún negocio real.</p>}
+  </div>
+  <div class="mapa" role="img" aria-label="Mapa ilustrativo de la ubicación">
+    <svg class="mapa-dibujo" viewBox="0 0 600 420" preserveAspectRatio="xMidYMid slice" aria-hidden="true">
+      <rect width="600" height="420" fill="#e8ebe2" />
+      <path d="M0 300 C120 270 200 330 320 290 S520 240 600 260 V420 H0Z" fill="#dfe8d3" />
+      <path d="M-10 120 L610 190" stroke="#fff" stroke-width="22" />
+      <path d="M220 -10 L300 430" stroke="#fff" stroke-width="16" />
+      <path d="M-10 360 C150 330 300 380 610 330" stroke="#fff" stroke-width="12" fill="none" />
+      <path d="M420 -10 C430 120 380 260 460 430" stroke="#f6e7b8" stroke-width="10" fill="none" />
+      <rect x="320" y="200" width="60" height="40" rx="4" fill="#d5d9cd" />
+      <rect x="120" y="190" width="70" height="50" rx="4" fill="#d5d9cd" />
+      <rect x="470" y="60" width="80" height="50" rx="4" fill="#d5d9cd" />
+    </svg>
+    <div class="mapa-pin">
+      <Icon n="map-pin" w="fill" />
+      <p>{tienda.entorno === 'demo' ? 'Mapa ilustrativo. En la web del cliente se muestra su ubicación real y el botón «Cómo llegar» abre Google Maps.' : `${c.direccion}, ${c.localidad}`}</p>
+    </div>
+  </div>
+</div>

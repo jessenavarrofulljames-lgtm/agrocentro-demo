@@ -1,0 +1,113 @@
+---
+import '@fontsource-variable/archivo/wdth.css';
+import '../styles/global.css';
+import fuenteUrl from '@fontsource-variable/archivo/files/archivo-latin-wdth-normal.woff2?url';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import BottomNav from '../components/BottomNav.astro';
+import Icon from '../components/Icon.astro';
+import { tienda } from '../../cliente/tienda.config';
+import { datosCliente } from '../lib/catalogo';
+
+interface Props { titulo: string; descripcion: string; activo?: string; imagen?: string; ld?: object[]; tipoOg?: string; evento?: { nombre: string; datos?: Record<string, unknown> } }
+const { titulo, descripcion, activo = '', imagen = tienda.seo.imagenCompartir, ld = [], tipoOg = 'website', evento } = Astro.props;
+const canonica = new URL(Astro.url.pathname, tienda.dominio).href;
+const indexable = tienda.entorno === 'produccion';
+const tituloCompleto = titulo.includes(tienda.nombre) ? titulo : `${titulo} | ${tienda.nombre}`;
+const c = tienda.colores;
+const estiloColores = `--rojo:${c.primario};--rojo-osc:${c.primarioOscuro};--blanco:${c.fondo};--gris-claro:${c.fondoSuave};--gris-osc:${c.textoSecundario};--negro:${c.texto};`;
+const negocio = {
+  '@context': 'https://schema.org', '@type': 'Store', '@id': `${tienda.dominio}/#negocio`, name: tienda.nombre, slogan: tienda.eslogan,
+  url: tienda.dominio, telephone: tienda.contacto.telefonoEnlace, email: tienda.contacto.email, image: tienda.dominio + tienda.seo.imagenCompartir,
+  address: { '@type': 'PostalAddress', streetAddress: tienda.contacto.direccion, postalCode: tienda.contacto.codigoPostal, addressLocality: tienda.contacto.localidad, addressRegion: tienda.contacto.provincia, addressCountry: tienda.contacto.pais },
+  ...(tienda.contacto.latitud ? { geo: { '@type': 'GeoCoordinates', latitude: tienda.contacto.latitud, longitude: tienda.contacto.longitud } } : {}),
+  openingHoursSpecification: tienda.horario.filter((h) => h.schema.length).map((h) => ({ '@type': 'OpeningHoursSpecification', dayOfWeek: h.schema.map((d) => ({ Mo: 'Monday', Tu: 'Tuesday', We: 'Wednesday', Th: 'Thursday', Fr: 'Friday', Sa: 'Saturday', Su: 'Sunday' } as Record<string, string>)[d]), opens: h.abre, closes: h.cierra })),
+  ...(tienda.google.fichaUrl ? { hasMap: tienda.google.fichaUrl } : {}),
+};
+---
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>{tituloCompleto}</title>
+  <meta name="description" content={descripcion} />
+  <link rel="canonical" href={canonica} />
+  {!indexable && <meta name="robots" content="noindex, nofollow" />}
+  {tienda.analitica.searchConsole && <meta name="google-site-verification" content={tienda.analitica.searchConsole} />}
+  <meta name="theme-color" content={c.primario} />
+  <link rel="preload" href={fuenteUrl} as="font" type="font/woff2" crossorigin />
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <meta property="og:type" content={tipoOg} />
+  <meta property="og:locale" content="es_ES" />
+  <meta property="og:site_name" content={tienda.nombre} />
+  <meta property="og:title" content={tituloCompleto} />
+  <meta property="og:description" content={descripcion} />
+  <meta property="og:url" content={canonica} />
+  <meta property="og:image" content={new URL(imagen, tienda.dominio).href} />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="sitemap" href="/sitemap.xml" />
+  <style set:html={`:root{${estiloColores}}`}></style>
+  <script type="application/ld+json" set:html={JSON.stringify(negocio)} />
+  {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
+  <slot name="head" />
+</head>
+<body data-entorno={tienda.entorno} data-evento-pagina={evento ? JSON.stringify(evento) : undefined}>
+  <a class="saltar" href="#contenido">Saltar al contenido</a>
+  {tienda.entorno === 'demo' && (
+    <div class="banda-demo" role="note">
+      <Icon n="info" w="bold" /> <span><strong>Web de demostración.</strong> Establecimiento, productos, precios y promociones ficticios. Los pedidos no se envían a ningún número.</span>
+    </div>
+  )}
+  <Header activo={activo} />
+  <main id="contenido"><slot /></main>
+  <Footer />
+  <BottomNav activo={activo} />
+
+  <a class="wa-flotante" href={tienda.contacto.whatsapp ? `https://wa.me/${tienda.contacto.whatsapp}` : '#whatsapp-demo'} data-wa="general" data-evento="clic_whatsapp" aria-label="Escríbenos por WhatsApp">
+    <Icon n="whatsapp-logo" w="fill" /><span>¿Hablamos?</span>
+  </a>
+
+  <dialog class="cajon" id="cajon-pedido" aria-labelledby="cajon-titulo">
+    <div class="cajon-cab">
+      <h2 id="cajon-titulo"><Icon n="shopping-cart" w="bold" /> Mi pedido</h2>
+      <button type="button" class="cajon-cerrar" data-cerrar aria-label="Cerrar"><Icon n="x" w="bold" /></button>
+    </div>
+    <div class="cajon-cuerpo" data-lista-cajon></div>
+    <div class="cajon-pie" data-pie-cajon>
+      <p class="cajon-total"><span>Total estimado</span><strong data-total-cajon>0,00 €</strong></p>
+      <p class="nota-mini">{tienda.precios.nota}</p>
+      <a class="btn btn-rojo btn-bloque" href="/pedido/">Revisar y enviar mi pedido</a>
+      <button type="button" class="btn btn-borde btn-bloque" data-cerrar>Seguir comprando</button>
+    </div>
+  </dialog>
+
+  <dialog class="modal" id="whatsapp-demo" aria-labelledby="wa-demo-titulo">
+    <div class="modal-cab">
+      <h2 id="wa-demo-titulo"><Icon n="whatsapp-logo" w="fill" /> Mensaje de WhatsApp</h2>
+      <button type="button" class="cajon-cerrar" data-cerrar aria-label="Cerrar"><Icon n="x" w="bold" /></button>
+    </div>
+    <p class="modal-aviso"><strong>Modo demostración:</strong> en la web real este botón abre WhatsApp con el mensaje ya escrito, dirigido al número del establecimiento. Aquí puedes verlo y copiarlo; no se envía a nadie.</p>
+    <label class="sr" for="wa-demo-texto">Texto del mensaje</label>
+    <textarea id="wa-demo-texto" readonly rows="9"></textarea>
+    <div class="modal-acciones">
+      <button type="button" class="btn btn-wa" data-copiar><Icon n="copy" w="bold" /><span>Copiar mensaje</span></button>
+      <button type="button" class="btn btn-borde" data-cerrar>Cerrar</button>
+    </div>
+  </dialog>
+
+  <div class="aviso-flotante" role="status" aria-live="polite" data-toast></div>
+
+  {tienda.analitica.ga4 && (
+    <div class="consentimiento" data-consentimiento hidden>
+      <p>Usamos cookies de analítica (Google Analytics) solo si nos das permiso, para saber qué partes de la web se usan más. <a href="/cookies/">Más información</a></p>
+      <div><button type="button" class="btn btn-borde btn-sm" data-cookies="rechazar">Rechazar</button><button type="button" class="btn btn-rojo btn-sm" data-cookies="aceptar">Aceptar</button></div>
+    </div>
+  )}
+
+  <script type="application/json" id="datos-tienda" set:html={JSON.stringify({ ...datosCliente, analitica: { ga4: tienda.analitica.ga4 } })} />
+  {tienda.analitica.cloudflare && <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon={JSON.stringify({ token: tienda.analitica.cloudflare })}></script>}
+  <script>import '../scripts/app';</script>
+</body>
+</html>
