@@ -16,7 +16,7 @@ const enPromo = productos.filter((p) => promosDeProducto(p).length > 0);
       <p>Campañas de temporada con sus condiciones y fechas. Añade los productos a tu pedido o pregúntanos por WhatsApp.</p>
     </header>
     {ordenadas.length === 0 && <p class="sin-resultados">Ahora mismo no hay promociones activas. Pregúntanos por WhatsApp: a veces tenemos ofertas en tienda.</p>}
-    <div class="promos">{ordenadas.map((pr, i) => <PromoCard pr={pr} grande={i === 0} />)}</div>
+    <div class="promos">{ordenadas.map((pr, i) => <PromoCard pr={pr} grande={i === 0} nivel={2} />)}</div>
     {ordenadas.filter((pr) => productosDePromo(pr).length > 1).map((pr) => (
       <section class="seccion" style="padding-bottom:0" id={`promo-${pr.id}-productos`} data-hasta={pr.hasta} data-desde={pr.desde} aria-labelledby={`t-${pr.id}`}>
         <h2 id={`t-${pr.id}`}>{pr.titulo}</h2>

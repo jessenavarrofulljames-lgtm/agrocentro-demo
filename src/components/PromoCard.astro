@@ -5,15 +5,15 @@ import { type Promocion } from '../../cliente/promociones';
 import { productosDePromo, imgSaco } from '../lib/catalogo';
 import { euros } from '../lib/precios';
 import { tienda } from '../../cliente/tienda.config';
-interface Props { pr: Promocion; grande?: boolean }
-const { pr, grande = false } = Astro.props;
+interface Props { pr: Promocion; grande?: boolean; nivel?: 2 | 3 }
+const { pr, grande = false, nivel = 3 } = Astro.props;
 const fecha = (s: string) => s.split('-').reverse().join('/');
 const prods = productosDePromo(pr);
 ---
 <article class:list={['promo', `promo--${pr.especie}`, { 'promo--grande': grande, 'promo--premium': pr.premium }]} data-hasta={pr.hasta} data-desde={pr.desde} id={`promo-${pr.id}`}>
   <div class="promo-texto">
     <p class="promo-etq"><Icon n="seal-percent" w="fill" />{pr.etiqueta}</p>
-    <h3 class="promo-titulo">{pr.titulo}</h3>
+    {nivel === 2 ? <h2 class="promo-titulo">{pr.titulo}</h2> : <h3 class="promo-titulo">{pr.titulo}</h3>}
     <p class="promo-resumen">{pr.resumen}</p>
     {pr.precios && prods.map((p) => (
       <p class="promo-precio"><span class="precio-actual precio-oferta">{euros(pr.precios![p.sku])}</span> <s class="precio-anterior">{euros(p.precio)}</s></p>
