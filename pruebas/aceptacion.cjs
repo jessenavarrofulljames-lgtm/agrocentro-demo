@@ -37,6 +37,11 @@ const ok = (nombre, cond, detalle = '') => { res.push({ nombre, ok: !!cond, deta
   await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
   const resR = await p.evaluate(() => { const t = [...document.querySelectorAll(".resena")]; return { n: t.length, etiquetadas: t.filter((x) => x.textContent.includes('Reseña de muestra')).length, aviso: !!document.querySelector('.resenas-aviso'), estrellas: t.every((x) => /de 5 estrellas/.test(x.querySelector('.estrellas')?.getAttribute('aria-label') || '')), google: t.some((x) => /verificad|Publicada en Google/i.test(x.textContent)) || !!document.querySelector('.resenas img[src*="google" i]') }; });
   ok('Reseñas: de muestra, etiquetadas una a una, con aviso, estrellas accesibles y sin atribuirlas a Google', resR.n === 6 && resR.etiquetadas === 6 && resR.aviso && resR.estrellas && !resR.google, JSON.stringify(resR));
+  await p.evaluate(() => { localStorage.setItem('agrocentro-pedido-v1', JSON.stringify([{ sku: 'AF-GALPON-25', cantidad: 2 }, { sku: 'AF-PUESTA-25', cantidad: 1 }])); localStorage.setItem('agrocentro-ultimo-pedido-v1', JSON.stringify({ fecha: '2026-12-01', lineas: [{ sku: 'EF-FIBRA-15', cantidad: 1 }, { sku: 'EF-SPORT-20', cantidad: 2 }] })); });
+  await p.goto(BASE + '/productos/', { waitUntil: 'domcontentloaded' });
+  const lim = await p.evaluate(() => ({ c: localStorage.getItem('agrocentro-pedido-v1'), u: JSON.parse(localStorage.getItem('agrocentro-ultimo-pedido-v1')) }));
+  ok('Almacenamiento local: se eliminan las referencias antiguas del carrito y del último pedido (avisando al repetirlo)', !/GALPON|FIBRA/.test(lim.c + JSON.stringify(lim.u)) && /AF-PUESTA-25/.test(lim.c) && lim.u.lineas.length === 1 && lim.u.retiradas === 1, JSON.stringify(lim));
+  await p.evaluate(() => { localStorage.removeItem('agrocentro-pedido-v1'); localStorage.removeItem('agrocentro-ultimo-pedido-v1'); });
   ok('Catálogo: existen las 16 fichas individuales', fichas.length === 16, `${fichas.length} fichas`);
 
   // 2. Catálogo: correspondencia producto-imagen-formato, SEO de ficha y ausencia de referencias antiguas

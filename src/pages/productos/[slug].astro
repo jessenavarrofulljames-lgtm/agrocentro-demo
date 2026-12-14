@@ -55,7 +55,6 @@ const datosWa = { producto: p.nombreCompleto, formato: kgTxt(p.kg), sku: p.sku }
         {imagenes.length > 1 && (
           <div class="galeria-miniaturas">{imagenes.map((src, i) => <button type="button" data-mini={src} aria-current={i === 0 ? 'true' : 'false'} aria-label={`Imagen ${i + 1}`}><img src={src} alt="" width="72" height="72" loading="lazy" /></button>)}</div>
         )}
-        {p.imagenEstado === 'gama' && <p class="galeria-nota"><Icon n="info" /> Imagen de la gama {p.gama}. La imagen individual de esta referencia está pendiente.</p>}
       </div>
 
       <div>

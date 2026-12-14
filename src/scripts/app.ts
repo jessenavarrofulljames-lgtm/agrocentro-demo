@@ -61,13 +61,13 @@ export const carrito = {
   resumen() { return calcularPedido(carrito.leer(), datos.productos, datos.promos); },
   /** Guarda el pedido enviado para poder repetirlo (solo en este navegador, sin cuenta de usuario). */
   guardarUltimo() { localStorage.setItem(CLAVE_ULTIMO, JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), lineas: carrito.leer() })); },
-  ultimo(): { fecha: string; lineas: Linea[] } | null {
+  ultimo(): { fecha: string; lineas: Linea[]; retiradas?: number } | null {
     try { const u = JSON.parse(localStorage.getItem(CLAVE_ULTIMO) || 'null'); return u && Array.isArray(u.lineas) && u.lineas.length ? u : null; } catch { return null; }
   },
   /** Recupera el último pedido: precios y promociones actuales, sin referencias eliminadas ni agotadas. No envía nada. */
   repetirUltimo() {
     const u = carrito.ultimo(); if (!u) return null;
-    const eliminadas = u.lineas.filter((l) => !datos.productos[l.sku]).length;
+    const eliminadas = (u.retiradas || 0) + u.lineas.filter((l) => !datos.productos[l.sku]).length;
     const noDisponibles = u.lineas.filter((l) => datos.productos[l.sku]?.disp === 'agotado').map((l) => datos.productos[l.sku]);
     const validas = u.lineas.filter((l) => datos.productos[l.sku] && datos.productos[l.sku].disp !== 'agotado' && l.cantidad > 0);
     const actual = carrito.leer();
@@ -77,6 +77,23 @@ export const carrito = {
     return { fecha: u.fecha, añadidas: validas.length, eliminadas, noDisponibles };
   },
 };
+/** Limpieza al cargar: quita del almacenamiento local las referencias que ya no existen en el catálogo (p. ej. tras
+ *  retirar productos). En el último pedido se guarda cuántas se quitaron, para avisar al repetirlo. */
+(() => {
+  try {
+    const c = JSON.parse(localStorage.getItem(CLAVE) || '[]');
+    if (Array.isArray(c)) { const l = c.filter((x) => x && datos.productos[x.sku] && x.cantidad > 0); if (l.length !== c.length) localStorage.setItem(CLAVE, JSON.stringify(l)); }
+    else localStorage.removeItem(CLAVE);
+    const u = JSON.parse(localStorage.getItem(CLAVE_ULTIMO) || 'null');
+    if (u && Array.isArray(u.lineas)) {
+      const l = u.lineas.filter((x: Linea) => x && datos.productos[x.sku]);
+      if (l.length !== u.lineas.length) {
+        const retiradas = (u.retiradas || 0) + u.lineas.length - l.length;
+        if (l.length) localStorage.setItem(CLAVE_ULTIMO, JSON.stringify({ ...u, lineas: l, retiradas })); else localStorage.removeItem(CLAVE_ULTIMO);
+      }
+    }
+  } catch { /* almacenamiento no disponible */ }
+})();
 window.addEventListener('storage', (e) => { if (e.key === CLAVE) document.dispatchEvent(new CustomEvent('carrito')); });
 
 export const nombreProd = (p: ProductoLigero) => `${p.gama} ${p.nombre}, ${kgTxt(p.kg)}`;

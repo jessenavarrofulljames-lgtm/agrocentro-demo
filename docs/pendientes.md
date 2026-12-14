@@ -3,11 +3,11 @@
 ## 1. Imágenes de producto
 | SKU | Producto | Estado | Qué falta |
 |---|---|---|---|
-| RF-MILK-25 | RumiFeed Milk 25 kg | Imagen de la gama RumiFeed | Mockup individual (la dirección descartó el recibido) |
-| EF-MAINT-20 | EquiFeed Maintenance 20 kg | Imagen de la gama EquiFeed | Mockup individual (la dirección descartó el recibido) |
-| AF-MIXTUR-25 | AviFeed Mixtura de Cereales 25 kg | Provisional | Envase sin la marca AviFeed |
+| RF-MILK-25 | RumiFeed Milk 25 kg | Imagen de la gama RumiFeed, sin aviso visible (decisión de la dirección, 14/12) | Opcional: mockup individual |
+| EF-MAINT-20 | EquiFeed Maintenance 20 kg | Imagen de la gama EquiFeed, sin aviso visible (decisión de la dirección, 14/12) | Opcional: mockup individual |
+| AF-MIXTUR-25 | AviFeed Mixtura de Cereales 25 kg | Provisional | Envase sin la marca AviFeed y en rojo/beige, no en amarillo |
 | RF-VACUNO-25 | RumiFeed Vacuno 25 kg | Provisional | Envase sin la marca RumiFeed |
-| RF-OVINO-25 | RumiFeed Ovino 25 kg | Provisional | Envase sin la marca RumiFeed |
+| RF-OVINO-25 | RumiFeed Ovino 25 kg | Provisional | Envase sin la marca RumiFeed y en naranja/amarillo, no en verde |
 Las otras 11 referencias tienen imagen individual revisada (denominación y peso coinciden con el catálogo).
 
 ## 2. Fotografías

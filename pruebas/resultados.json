@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-14T10:28:20.017Z",
+  "fecha": "2026-12-14T10:36:46.022Z",
   "base": "http://localhost:4321",
-  "total": 66,
-  "superadas": 66,
+  "total": 67,
+  "superadas": 67,
   "resultados": [
     {
       "nombre": "Navegación: todas las páginas del sitemap se alcanzan desde el inicio",
@@ -23,6 +23,11 @@
       "nombre": "Reseñas: de muestra, etiquetadas una a una, con aviso, estrellas accesibles y sin atribuirlas a Google",
       "ok": true,
       "detalle": "{\"n\":6,\"etiquetadas\":6,\"aviso\":true,\"estrellas\":true,\"google\":false}"
+    },
+    {
+      "nombre": "Almacenamiento local: se eliminan las referencias antiguas del carrito y del último pedido (avisando al repetirlo)",
+      "ok": true,
+      "detalle": "{\"c\":\"[{\\\"sku\\\":\\\"AF-PUESTA-25\\\",\\\"cantidad\\\":1}]\",\"u\":{\"fecha\":\"2026-12-01\",\"lineas\":[{\"sku\":\"EF-SPORT-20\",\"cantidad\":2}],\"retiradas\":1}}"
     },
     {
       "nombre": "Catálogo: existen las 16 fichas individuales",
