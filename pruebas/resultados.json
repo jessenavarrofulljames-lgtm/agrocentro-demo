@@ -1,6 +1,6 @@
 {
-  "fecha": "2026-12-14T10:40:03.581Z",
-  "base": "https://agrocentro-demo.agrogrow.workers.dev",
+  "fecha": "2026-12-14T12:45:26.543Z",
+  "base": "http://localhost:4321",
   "total": 67,
   "superadas": 67,
   "resultados": [

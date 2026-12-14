@@ -36,7 +36,7 @@ Ver `docs/pendientes.md`: imágenes de Milk y Maintenance, versiones con marca d
 
 ## Cierre (14/12/2026, tras la auditoría de la dirección)
 - **/ofertas/**: la versión publicada ya mostraba las 4 promociones V2 (comprobado en vivo a las 11:36). La vista con contenido V1 corresponde a una copia anterior al despliegue de las 11:22 (caché del navegador). El HTML se sirve con `max-age=0, must-revalidate`, así que una recarga basta. Catálogo y promociones salen de una única fuente: `cliente/catalogo.csv` y `cliente/promociones.ts`, usadas por todas las páginas, el carrito y el mensaje de WhatsApp.
-- **Milk y Maintenance**: se mantiene la imagen de su gama sin etiqueta ni aviso (decisión de la dirección).
+- **Milk y Maintenance**: mockups individuales aportados por la dirección a las 11:59 e incorporados (RumiFeed Milk «Ternero» 25 kg, EquiFeed Maintenance «Caballo» 20 kg). La descripción de Milk no añade indicaciones de uso ni especies de destino. Las 16 referencias tienen ya imagen propia (3 provisionales sin marca de gama).
 - **16 envases revisados**: denominación y formato coinciden con cada ficha. Colores por gama correctos salvo dos provisionales: Mixtura (rojo/beige) y Ovino (naranja/amarillo), además de Vacuno, sin marca de gama.
 - **Fotografías**: todas cargan; sin logotipos de Nanta, Pavo, Arion ni otras marcas reales reconocibles (la fachada solo lleva Agrocentro, EquiFeed y CanFeed, ficticias).
 - **Almacenamiento local**: al cargar se eliminan las referencias que ya no existen del carrito y del último pedido (se avisa al repetirlo).

@@ -12,8 +12,7 @@ No usadas: agrotienda.jpg, tienda mascotas1.jpg, tienda de mascotas.jpg, imagen 
 
 IMÁGENES DE PRODUCTO (public/img/productos/)
 Mockups AviFeed, RumiFeed, EquiFeed y CanFeed aportados por la dirección (14/12/2026), generados con IA. Marcas ficticias. Recortados sobre blanco 4:5, ® borrado. Las alegaciones impresas en algunos envases no se reproducen en los textos de la web.
-- Individuales definitivas: AviFeed Puesta, Pollos, Crecimiento; RumiFeed Caprino (versión blanca con banda verde); EquiFeed Sport, Senior; CanFeed Puppy, Adult Pollo, Adult Salmón, Senior, Grain Free.
+- Individuales definitivas: AviFeed Puesta, Pollos, Crecimiento; RumiFeed Caprino (versión blanca con banda verde), Milk («Ternero», 14/12); EquiFeed Maintenance («Caballo», 14/12), Sport, Senior; CanFeed Puppy, Adult Pollo, Adult Salmón, Senior, Grain Free.
 - Provisionales (el envase no lleva la marca de la gama; aprobado por la dirección el 14/12): AviFeed Mixtura, RumiFeed Vacuno, RumiFeed Ovino.
-- Imagen de la gama (por decisión de la dirección): RumiFeed Milk y EquiFeed Maintenance.
 
 Iconos: Phosphor Icons (MIT). Tipografía: Archivo (SIL OFL), servida desde la propia web.
