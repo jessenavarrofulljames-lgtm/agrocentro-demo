@@ -2,15 +2,15 @@
 import Icon from './Icon.astro';
 import WaBoton from './WaBoton.astro';
 import { type Promocion } from '../../cliente/promociones';
-import { porSku, imgSaco, urlProducto, categoria } from '../lib/catalogo';
+import { productosDePromo, imgSaco } from '../lib/catalogo';
 import { euros } from '../lib/precios';
+import { tienda } from '../../cliente/tienda.config';
 interface Props { pr: Promocion; grande?: boolean }
 const { pr, grande = false } = Astro.props;
 const fecha = (s: string) => s.split('-').reverse().join('/');
-const skus = pr.precios ? Object.keys(pr.precios) : pr.skus ?? [];
-const prods = skus.map((s) => porSku[s]).filter(Boolean);
+const prods = productosDePromo(pr);
 ---
-<article class:list={['promo', `promo--${pr.especie}`, { 'promo--grande': grande }]} data-hasta={pr.hasta} data-desde={pr.desde} id={`promo-${pr.id}`}>
+<article class:list={['promo', `promo--${pr.especie}`, { 'promo--grande': grande, 'promo--premium': pr.premium }]} data-hasta={pr.hasta} data-desde={pr.desde} id={`promo-${pr.id}`}>
   <div class="promo-texto">
     <p class="promo-etq"><Icon n="seal-percent" w="fill" />{pr.etiqueta}</p>
     <h3 class="promo-titulo">{pr.titulo}</h3>
@@ -27,6 +27,6 @@ const prods = skus.map((s) => porSku[s]).filter(Boolean);
       <WaBoton origen="promocion" datos={{ campana: pr.titulo, 'promo-id': pr.id }} texto="Consultar" class="btn btn-wa btn-sm" />
     </div>
   </div>
-  {pr.saco && <img class="promo-saco" src={imgSaco(pr.saco, 320)} alt="" width="320" height="470" loading="lazy" decoding="async" />}
-  <p class="promo-demo">Promoción de demostración</p>
+  {pr.saco && <img class="promo-saco" src={imgSaco(pr.saco, 320)} alt="" width="320" height="400" loading="lazy" decoding="async" />}
+  {tienda.entorno === 'demo' && <p class="promo-demo">Campaña de demostración</p>}
 </article>

@@ -11,9 +11,8 @@ import Ubicacion from '../components/Ubicacion.astro';
 import WaBoton from '../components/WaBoton.astro';
 import { tienda } from '../../cliente/tienda.config';
 import { consejos } from '../../cliente/consejos';
-import { productos, promosVigentes } from '../lib/catalogo';
+import { destacados, promosVigentes } from '../lib/catalogo';
 const bloques = new Set(tienda.inicio);
-const destacados = productos.filter((p) => p.destacado).slice(0, 6);
 const promos = [...promosVigentes].sort((a, b) => Number(!!b.destacada) - Number(!!a.destacada)).slice(0, 3);
 const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 6);
 ---
@@ -84,17 +83,17 @@ const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 6);
     <section class="seccion seccion-gris" aria-labelledby="t-cerca">
       <div class="contenedor cercania">
         <figure style="margin:0">
-          <img src="/img/fotos/cercania-mostrador-640.webp" srcset="/img/fotos/cercania-mostrador-640.webp 640w, /img/fotos/cercania-mostrador-1100.webp 1100w" sizes="(min-width: 1024px) 600px, 100vw" alt="Encargado revisando el material del almacén de piensos" width="640" height="480" loading="lazy" decoding="async" />
-          <figcaption class="pie-foto">Fotografía ilustrativa. En la web del cliente, su equipo y su tienda.</figcaption>
+          <img src={`/img/fotos/${tienda.fotos.cercania}-640.webp`} srcset={`/img/fotos/${tienda.fotos.cercania}-640.webp 640w, /img/fotos/${tienda.fotos.cercania}-1100.webp 1100w`} sizes="(min-width: 1024px) 600px, 100vw" alt="Dos empleados atienden a un cliente en el mostrador de la tienda" width="640" height="360" loading="lazy" decoding="async" />
+          {tienda.entorno === 'demo' && <figcaption class="pie-foto">Imagen ilustrativa del establecimiento ficticio.</figcaption>}
         </figure>
         <div class="cercania-txt">
           <p class="antetitulo">Cercanía y confianza</p>
           <h2 id="t-cerca">Mucho más que una tienda de piensos</h2>
-          <p>Conocemos las necesidades de tus animales porque compartimos tu pasión por el campo. Te ofrecemos una atención cercana, asesoramiento personalizado y soluciones adaptadas a cada etapa de su alimentación.</p>
+          <p>Somos la tienda de alimentación animal de la comarca. Aquí te atiende la misma gente que prepara tu pedido: conocemos a nuestros clientes, sus explotaciones y sus animales, y te ayudamos a elegir sin prisas.</p>
           <ul class="cercania-lista">
-            <li><Icon n="check-circle" w="fill" /> Te atendemos en persona, por teléfono o por WhatsApp</li>
-            <li><Icon n="check-circle" w="fill" /> Te ayudamos a elegir según la especie y la etapa</li>
-            <li><Icon n="check-circle" w="fill" /> Te confirmamos precio y disponibilidad antes de prepararlo</li>
+            <li><Icon n="check-circle" w="fill" /> Te atendemos en el mostrador, por teléfono o por WhatsApp</li>
+            <li><Icon n="check-circle" w="fill" /> Te orientamos según la especie, la edad y la actividad de tus animales</li>
+            <li><Icon n="check-circle" w="fill" /> Preparamos tu pedido para recoger o consultamos el reparto a tu zona</li>
           </ul>
           <a class="btn btn-rojo btn-grande" href="/nosotros/">Conoce nuestro agrocentro</a>
         </div>

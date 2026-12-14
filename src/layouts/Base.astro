@@ -48,7 +48,7 @@ const negocio = {
   <meta property="og:image" content={new URL(imagen, tienda.dominio).href} />
   <meta name="twitter:card" content="summary_large_image" />
   <link rel="sitemap" href="/sitemap.xml" />
-  <style set:html={`:root{${estiloColores}}`}></style>
+  <style set:html={`html:root{${estiloColores}}`}></style>
   <script type="application/ld+json" set:html={JSON.stringify(negocio)} />
   {ld.map((o) => <script type="application/ld+json" set:html={JSON.stringify(o)} />)}
   <slot name="head" />
@@ -57,7 +57,7 @@ const negocio = {
   <a class="saltar" href="#contenido">Saltar al contenido</a>
   {tienda.entorno === 'demo' && (
     <div class="banda-demo" role="note">
-      <Icon n="info" w="bold" /> <span><strong>Web de demostración.</strong> Establecimiento, productos, precios y promociones ficticios. Los pedidos no se envían a ningún número.</span>
+      <Icon n="info" w="bold" /> <span><strong>Web de demostración desarrollada por AgroGrow.</strong> Establecimiento, productos y precios ficticios; los pedidos no se envían.</span>
     </div>
   )}
   <Header activo={activo} />
@@ -76,7 +76,6 @@ const negocio = {
     </div>
     <div class="cajon-cuerpo" data-lista-cajon></div>
     <div class="cajon-pie" data-pie-cajon>
-      <p class="cajon-total"><span>Total estimado</span><strong data-total-cajon>0,00 €</strong></p>
       <p class="nota-mini">{tienda.precios.nota}</p>
       <a class="btn btn-rojo btn-bloque" href="/pedido/">Revisar y enviar mi pedido</a>
       <button type="button" class="btn btn-borde btn-bloque" data-cerrar>Seguir comprando</button>

@@ -1,5 +1,5 @@
 /* Lógica del navegador: carrito, WhatsApp, eventos de analítica y pequeñas interacciones. Sin dependencias. */
-import { calcularPedido, euros, kgTxt, promoVigente, precioActual, type Linea, type ProductoLigero, type PromoLigera } from '../lib/precios';
+import { calcularPedido, euros, kgTxt, promoVigente, precioActual, textoSugerencia, type Linea, type ProductoLigero, type PromoLigera } from '../lib/precios';
 
 type Datos = {
   productos: Record<string, ProductoLigero>; promos: PromoLigera[];
@@ -9,6 +9,7 @@ type Datos = {
 const datos: Datos = JSON.parse(document.getElementById('datos-tienda')!.textContent || '{}');
 export const D = datos;
 const CLAVE = 'agrocentro-pedido-v1';
+const CLAVE_ULTIMO = 'agrocentro-ultimo-pedido-v1';
 const esDemo = datos.config.entorno === 'demo' || !datos.config.whatsapp;
 const $ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => r.querySelector<T>(s);
 const $$ = <T extends Element = HTMLElement>(s: string, r: ParentNode = document) => Array.from(r.querySelectorAll<T>(s));
@@ -42,7 +43,7 @@ export function evento(nombre: string, params: Record<string, unknown> = {}) {
 /* ---------- Carrito ---------- */
 export const carrito = {
   leer(): Linea[] {
-    try { const l = JSON.parse(localStorage.getItem(CLAVE) || '[]'); return Array.isArray(l) ? l.filter((x) => datos.productos[x.sku] && x.cantidad > 0) : []; } catch { return []; }
+    try { const l = JSON.parse(localStorage.getItem(CLAVE) || '[]'); return Array.isArray(l) ? l.filter((x) => datos.productos[x.sku] && datos.productos[x.sku].disp !== 'agotado' && x.cantidad > 0) : []; } catch { return []; }
   },
   guardar(l: Linea[]) { localStorage.setItem(CLAVE, JSON.stringify(l)); document.dispatchEvent(new CustomEvent('carrito')); },
   añadir(sku: string, n = 1) {
@@ -58,6 +59,23 @@ export const carrito = {
   quitar(sku: string) { carrito.guardar(carrito.leer().filter((i) => i.sku !== sku)); },
   vaciar() { carrito.guardar([]); },
   resumen() { return calcularPedido(carrito.leer(), datos.productos, datos.promos); },
+  /** Guarda el pedido enviado para poder repetirlo (solo en este navegador, sin cuenta de usuario). */
+  guardarUltimo() { localStorage.setItem(CLAVE_ULTIMO, JSON.stringify({ fecha: new Date().toISOString().slice(0, 10), lineas: carrito.leer() })); },
+  ultimo(): { fecha: string; lineas: Linea[] } | null {
+    try { const u = JSON.parse(localStorage.getItem(CLAVE_ULTIMO) || 'null'); return u && Array.isArray(u.lineas) && u.lineas.length ? u : null; } catch { return null; }
+  },
+  /** Recupera el último pedido: precios y promociones actuales, sin referencias eliminadas ni agotadas. No envía nada. */
+  repetirUltimo() {
+    const u = carrito.ultimo(); if (!u) return null;
+    const eliminadas = u.lineas.filter((l) => !datos.productos[l.sku]).length;
+    const noDisponibles = u.lineas.filter((l) => datos.productos[l.sku]?.disp === 'agotado').map((l) => datos.productos[l.sku]);
+    const validas = u.lineas.filter((l) => datos.productos[l.sku] && datos.productos[l.sku].disp !== 'agotado' && l.cantidad > 0);
+    const actual = carrito.leer();
+    for (const l of validas) { const x = actual.find((i) => i.sku === l.sku); if (x) x.cantidad = Math.min(99, Math.max(x.cantidad, l.cantidad)); else actual.push({ sku: l.sku, cantidad: Math.min(99, l.cantidad) }); }
+    carrito.guardar(actual);
+    evento('repetir_pedido', { lineas: validas.length, eliminadas, no_disponibles: noDisponibles.length });
+    return { fecha: u.fecha, añadidas: validas.length, eliminadas, noDisponibles };
+  },
 };
 window.addEventListener('storage', (e) => { if (e.key === CLAVE) document.dispatchEvent(new CustomEvent('carrito')); });
 
@@ -80,33 +98,45 @@ export function aviso(html: string) {
 /* ---------- Cajón lateral (escritorio) ---------- */
 const cajon = $<HTMLDialogElement>('#cajon-pedido');
 export function lineaHtml(l: ReturnType<typeof carrito.resumen>['detalle'][number], compacta = false) {
-  const p = l.producto;
+  const p = l.producto; const n = `${p.gama} ${p.nombre}`;
+  const precioUd = l.precio === null ? 'precio a consultar' : `${euros(l.precio)}/ud.${l.anterior ? ` <s>${euros(l.anterior)}</s>` : ''}`;
   return `<li class="linea" data-linea="${p.sku}">
-    <img src="/img/productos/${p.img}-320.webp" alt="" width="64" height="94" loading="lazy" />
+    <img src="/img/productos/${p.img}-320.webp" alt="" width="64" height="80" loading="lazy" />
     <div class="linea-info">
-      <a href="/productos/${p.slug}/" class="linea-nombre">${p.gama} ${p.nombre}</a>
-      <span class="linea-meta">${kgTxt(p.kg)} · ${euros(l.precio)}/ud.${l.anterior ? ` <s>${euros(l.anterior)}</s>` : ''}</span>
+      <a href="/productos/${p.slug}/" class="linea-nombre">${n}</a>
+      <span class="linea-meta">${kgTxt(p.kg)} · ${precioUd}${p.disp === 'bajo_pedido' ? ' · <span class="linea-aviso">Bajo pedido</span>' : ''}</span>
       <div class="linea-ctrl">
         <div class="cantidad cantidad-sm">
-          <button type="button" class="cantidad-btn" data-linea-menos="${p.sku}" aria-label="Quitar una unidad de ${p.gama} ${p.nombre}">−</button>
-          <input type="number" min="1" max="99" value="${l.cantidad}" data-linea-qty="${p.sku}" aria-label="Cantidad de ${p.gama} ${p.nombre}" inputmode="numeric" />
-          <button type="button" class="cantidad-btn" data-linea-mas="${p.sku}" aria-label="Añadir una unidad de ${p.gama} ${p.nombre}">+</button>
+          <button type="button" class="cantidad-btn" data-linea-menos="${p.sku}" aria-label="Quitar una unidad de ${n}">−</button>
+          <input type="number" min="1" max="99" value="${l.cantidad}" data-linea-qty="${p.sku}" aria-label="Cantidad de ${n}" inputmode="numeric" />
+          <button type="button" class="cantidad-btn" data-linea-mas="${p.sku}" aria-label="Añadir una unidad de ${n}">+</button>
         </div>
-        <button type="button" class="linea-quitar" data-linea-quitar="${p.sku}" aria-label="Eliminar ${p.gama} ${p.nombre} del pedido">${compacta ? 'Quitar' : 'Eliminar'}</button>
+        <button type="button" class="linea-quitar" data-linea-quitar="${p.sku}" aria-label="Eliminar ${n} del pedido">${compacta ? 'Quitar' : 'Eliminar'}</button>
       </div>
     </div>
-    <strong class="linea-importe">${euros(l.importe)}</strong>
+    <strong class="linea-importe">${l.importe === null ? '<span class="linea-pendiente">Pendiente de valoración</span>' : euros(l.importe)}</strong>
   </li>`;
+}
+/** Resumen de importes. Nunca presenta un subtotal parcial como total definitivo. */
+export function resumenHtml(r: ReturnType<typeof carrito.resumen>) {
+  const filas: string[] = [];
+  filas.push(`<p><span>${r.completo ? 'Subtotal' : 'Subtotal de productos con precio'} (${r.unidades - r.detalle.filter((l) => l.pendiente).reduce((s, l) => s + l.cantidad, 0)} ud.)</span><span>${euros(r.subtotal)}</span></p>`);
+  for (const d of r.descuentos) filas.push(`<p class="descuento"><span>${d.texto}</span><span>−${euros(d.importe)}</span></p>`);
+  if (!r.completo) filas.push(`<p class="pendientes"><span>Pendiente de valoración</span><span>${r.pendientes} ${r.pendientes === 1 ? 'producto' : 'productos'}</span></p>`);
+  filas.push(`<p class="resumen-total"><strong>${r.completo ? 'Total estimado' : 'Importe estimado conocido'}</strong><strong data-total>${euros(r.total)}</strong></p>`);
+  if (!r.completo) filas.push(`<p class="nota-mini">El importe final incluirá los productos con precio a consultar, que la tienda te confirmará.</p>`);
+  for (const sg of r.sugerencias) filas.push(`<p class="sugerencia" data-sugerencia="${sg.promo.id}"><span aria-hidden="true">%</span> ${textoSugerencia(sg)}</p>`);
+  return filas.join('');
 }
 function pintarCajon() {
   if (!cajon) return;
   const r = carrito.resumen();
   const cuerpo = $('[data-lista-cajon]', cajon)!;
+  const u = carrito.ultimo();
   cuerpo.innerHTML = r.detalle.length
-    ? `<ul class="lineas">${r.detalle.map((l) => lineaHtml(l, true)).join('')}</ul>${r.descuentos.map((d) => `<p class="descuento">${d.promo.titulo}: −${euros(d.importe)}</p>`).join('')}`
-    : `<div class="vacio-msg"><p>Tu pedido está vacío.</p><a class="btn btn-rojo" href="/productos/">Ver catálogo</a></div>`;
+    ? `<ul class="lineas">${r.detalle.map((l) => lineaHtml(l, true)).join('')}</ul><div class="resumen-filas">${resumenHtml(r)}</div>`
+    : `<div class="vacio-msg"><p>Tu pedido está vacío.</p><a class="btn btn-rojo" href="/productos/">Ver catálogo</a>${u ? `<a class="btn btn-borde" href="/pedido/?repetir=1" data-repetir-enlace>Repetir mi último pedido</a>` : ''}</div>`;
   $('[data-pie-cajon]', cajon)!.hidden = !r.detalle.length;
-  $('[data-total-cajon]', cajon)!.textContent = euros(r.total);
 }
 const escritorio = () => window.matchMedia('(min-width: 1024px)').matches;
 $$('[data-abrir-cajon]').forEach((a) => a.addEventListener('click', (e) => {
@@ -167,7 +197,9 @@ export function mensajeOrigen(el: HTMLElement): string {
   const o = el.dataset.wa || 'general'; const m = datos.config.mensajes;
   if (o === 'producto') return plantilla(m.producto, { producto: el.dataset.producto || '', formato: el.dataset.formato || '' });
   if (o === 'promocion') return plantilla(m.promocion, { campana: el.dataset.campana || '' });
-  if (o === 'asesoramiento') return plantilla(m.asesoramiento, { especie: el.dataset.especie || 'mis animales' });
+  if (o === 'asesoramiento') return el.dataset.producto && m.asesoramientoProducto
+    ? plantilla(m.asesoramientoProducto, { producto: el.dataset.producto, formato: el.dataset.formato || '', especie: el.dataset.especie || '' })
+    : plantilla(m.asesoramiento, { especie: el.dataset.especie || 'mis animales' });
   if (o === 'pedido') return el.dataset.texto || '';
   return m.general.trim();
 }
@@ -206,7 +238,14 @@ if (ev) { const { nombre, datos: d } = JSON.parse(ev); evento(nombre, d); }
 
 /* ---------- Promociones caducadas o futuras: se ocultan en el navegador ---------- */
 $$<HTMLElement>('[data-hasta]').forEach((el) => {
-  if (!promoVigente({ desde: el.dataset.desde || '0000-00-00', hasta: el.dataset.hasta! } as PromoLigera)) el.hidden = true;
+  if (promoVigente({ desde: el.dataset.desde || '0000-00-00', hasta: el.dataset.hasta! })) return;
+  if (el.hasAttribute('data-precio-promo')) {
+    // Precio promocional caducado: se vuelve al precio habitual sin esperar a publicar de nuevo la web.
+    const base = +el.dataset.base!, kg = +el.dataset.kg!;
+    el.innerHTML = `<span class="precio-actual">${euros(base)}</span><span class="precio-kg">${euros(base / kg)}/kg</span>`;
+    const f = el.closest<HTMLElement>('[data-ficha]'); if (f) { f.dataset.precio = String(base); const i = $('[data-importe]', f); if (i) i.textContent = euros(base); }
+    const t = el.closest<HTMLElement>('[data-prod]'); if (t) t.dataset.precio = String(base);
+  } else el.hidden = true;
 });
 
 /* ---------- Menú móvil y buscador ---------- */

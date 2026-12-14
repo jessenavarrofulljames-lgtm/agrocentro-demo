@@ -8,7 +8,7 @@ import { productos, categoria } from '../../lib/catalogo';
 import { tienda } from '../../../cliente/tienda.config';
 export function getStaticPaths() { return consejos.map((a) => ({ params: { slug: a.slug }, props: { a } })); }
 const { a } = Astro.props as { a: Articulo };
-const cat = categoria(a.especie);
+const cat = categoria(a.especie) ?? { nombre: 'mis animales' };
 const rel = productos.filter((p) => p.especie === a.especie).slice(0, 4);
 const ld = { '@context': 'https://schema.org', '@type': 'Article', headline: a.titulo, description: a.resumen, datePublished: a.fecha, image: `${tienda.dominio}/img/fotos/${a.foto}-800.webp`, publisher: { '@id': `${tienda.dominio}/#negocio` } };
 const fecha = new Date(a.fecha).toLocaleDateString('es-ES', { day: 'numeric', month: 'long', year: 'numeric' });

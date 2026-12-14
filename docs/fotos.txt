@@ -1,12 +1,19 @@
-Fotografías y recursos gráficos de la demo agrocentro-demo (14/12/2026)
+Fotografías y recursos gráficos de la demo agrocentro-demo · v2 (14/12/2026)
+Todas son RECURSOS ILUSTRATIVOS del establecimiento ficticio «Agrocentro». No representan ningún negocio, cliente ni trabajador real. Originales en recursos/originales/ (fuera del repositorio público de la web).
 
-Fotos (public/img/fotos/): pastor cabras (hero), ganadero vacas, caballo, almacén con encargado (almacn), almacén de pienso, ganadero haciendo pedido, agricultor.
-Origen: imágenes propias o generadas con IA aportadas por la dirección de AgroGrow, con derechos de uso confirmados el 01/12/2026 (mismo registro que la web de AgroGrow).
-Uso: ilustrativo. No representan ningún establecimiento ni cliente real.
+FOTOS DEL ESTABLECIMIENTO (public/img/fotos/)
+- fachada-{640,1100,1600}: fachada del agrocentro. Aportada por la dirección de AgroGrow el 14/12/2026 (fachada.png). Imagen principal de Inicio (Ubicación), Quiénes somos y Contacto. Origen y derechos: confirmar antes de usarla fuera de la demo.
+- atencion-{640,1100,1600}: personal atendiendo en el mostrador. Procede de «Atención cercana en AgroGrow.png» (la versión con caras cambiadas usada en la web de AgroGrow, indicada por la dirección el 14/12/2026). Se han borrado los logotipos de AgroGrow de las camisetas. Mismo estado de derechos que en la web de AgroGrow (pendiente de confirmar).
+- reparto-{640,1100}: reparto / entrega. Aportada por la dirección el 14/12/2026 (reparto.jpg). Derechos por confirmar.
+- almacen, cercania-mostrador, rebano, ganadero, pedido, hero-campo, caballo-finca, campo: propias o generadas con IA aportadas por la dirección de AgroGrow, derechos de uso confirmados el 01/12/2026 (mismo registro que la web de AgroGrow).
+- cat-rumiantes, cat-caballos (fotos anteriores renombradas), cat-avicultura y cat-mascotas: recortes de los mockups de producto (provisional; faltan fotos de gallinas y de un perro).
 
-No usadas por falta de licencia o por mostrar marcas/negocios reales: agrotienda.jpg, tienda mascotas1.jpg, tienda de mascotas.jpg, imagen agrocentro tipo.jpg, la foto de prensa sin nombre, Tienda de mascotas final.jpg (solo pruebas en AgroGrow) y Atención cercana en AgroGrow.png (lleva la identidad de AgroGrow).
+No usadas: agrotienda.jpg, tienda mascotas1.jpg, tienda de mascotas.jpg, imagen agrocentro tipo.jpg y la foto de prensa sin nombre (marcas o negocios reales, sin licencia).
 
-Sacos (public/img/productos/): mockups RumiFeed, AviFeed, EquiFeed y CanFeed aportados por la dirección (14/12/2026), generados con IA. Marcas ficticias. Recortados y con el símbolo ® borrado para la web. Provisionales hasta tener una imagen por referencia (ver docs/pendientes.md).
-Cat-avicultura y cat-perros: recortes de los mockups AviFeed y CanFeed (provisional).
+IMÁGENES DE PRODUCTO (public/img/productos/)
+Mockups AviFeed, RumiFeed, EquiFeed y CanFeed aportados por la dirección (14/12/2026), generados con IA. Marcas ficticias. Recortados sobre blanco 4:5, ® borrado. Las alegaciones impresas en algunos envases no se reproducen en los textos de la web.
+- Individuales definitivas: AviFeed Puesta, Pollos, Crecimiento; RumiFeed Caprino (versión blanca con banda verde); EquiFeed Sport, Senior; CanFeed Puppy, Adult Pollo, Adult Salmón, Senior, Grain Free.
+- Provisionales (el envase no lleva la marca de la gama; aprobado por la dirección el 14/12): AviFeed Mixtura, RumiFeed Vacuno, RumiFeed Ovino.
+- Imagen de la gama (por decisión de la dirección): RumiFeed Milk y EquiFeed Maintenance.
 
-Iconos: Phosphor Icons (licencia MIT). Tipografía: Archivo (SIL Open Font License), servida desde la propia web.
+Iconos: Phosphor Icons (MIT). Tipografía: Archivo (SIL OFL), servida desde la propia web.

@@ -1,4 +1,5 @@
 ---
+import { categorias } from '../lib/catalogo';
 import ProductCard from './ProductCard.astro';
 import Icon from './Icon.astro';
 import { tienda } from '../../cliente/tienda.config';
@@ -7,11 +8,11 @@ interface Props { lista: Producto[]; especieFija?: string }
 const { lista, especieFija } = Astro.props;
 const uniq = <T,>(a: T[]) => [...new Set(a)];
 const cuenta = (f: (p: Producto) => boolean) => lista.filter(f).length;
-const especies = tienda.categorias.filter((c) => lista.some((p) => p.especie === c.clave));
+const especies = categorias.filter((c) => lista.some((p) => p.especie === c.clave));
 const gamas = uniq(lista.map((p) => p.gama));
 const formatos = uniq(lista.map((p) => p.kg)).sort((a, b) => a - b);
 const etapas = uniq(lista.map((p) => p.etapa));
-const maxPrecio = Math.ceil(Math.max(...lista.map((p) => precioDe(p).precio)));
+const maxPrecio = Math.ceil(Math.max(1, ...lista.filter((p) => p.precioVisible).map((p) => precioDe(p).precio)));
 ---
 <div class="catalogo" data-catalogo data-max={maxPrecio}>
   <div class="filtros" id="filtros" data-filtros aria-label="Filtros">
@@ -105,12 +106,14 @@ const maxPrecio = Math.ceil(Math.max(...lista.map((p) => precioDe(p).precio)));
     for (const t of tarjetas) {
       const d = t.dataset;
       const ok = (!f.especie.length || f.especie.includes(d.especie!)) && (!f.gama.length || f.gama.includes(d.gama!)) && (!f.etapa.length || f.etapa.includes(d.etapa!))
-        && (!f.kg.length || f.kg.includes(d.kg!)) && (!f.promo || d.promo === '1') && +d.precio! <= f.max + 0.001
+        && (!f.kg.length || f.kg.includes(d.kg!)) && (!f.promo || d.promo === '1') && (d.precio === '' || +d.precio! <= f.max + 0.001)
         && palabras.every((w) => norm(d.texto!).includes(w));
       t.hidden = !ok; if (ok) n++;
     }
     const o = orden.value;
-    const ord = [...tarjetas].sort((a, b) => o === 'precio-asc' ? +a.dataset.precio! - +b.dataset.precio! : o === 'precio-desc' ? +b.dataset.precio! - +a.dataset.precio! : o === 'novedades' ? b.dataset.fecha!.localeCompare(a.dataset.fecha!) || +a.dataset.orden! - +b.dataset.orden! : +a.dataset.orden! - +b.dataset.orden!);
+    // Los productos con «Consultar precio» van siempre al final al ordenar por precio.
+    const pr = (t: HTMLElement, alto: boolean) => (t.dataset.precio === '' ? (alto ? Infinity : -Infinity) : +t.dataset.precio!);
+    const ord = [...tarjetas].sort((a, b) => o === 'precio-asc' ? pr(a, true) - pr(b, true) : o === 'precio-desc' ? pr(b, false) - pr(a, false) : o === 'novedades' ? b.dataset.fecha!.localeCompare(a.dataset.fecha!) || +a.dataset.orden! - +b.dataset.orden! : +a.dataset.orden! - +b.dataset.orden!);
     ord.forEach((t) => rejilla.appendChild(t));
     raiz.querySelector('[data-num]')!.textContent = String(n);
     raiz.querySelector('[data-num-txt]')!.textContent = n === 1 ? 'producto' : 'productos';

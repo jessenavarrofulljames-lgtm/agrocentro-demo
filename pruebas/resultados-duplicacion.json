@@ -1,0 +1,77 @@
+{
+  "fecha": "2026-12-14T10:09:36.100Z",
+  "total": 14,
+  "superadas": 14,
+  "resultados": [
+    {
+      "nombre": "Nombre comercial nuevo en título y página, sin restos de «Agrocentro»",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Colores corporativos desde la configuración (#1F5FA8)",
+      "ok": true,
+      "detalle": "#1F5FA8"
+    },
+    {
+      "nombre": "Logotipo propio desde la configuración",
+      "ok": true,
+      "detalle": "/img/logo-prueba.svg"
+    },
+    {
+      "nombre": "Categorías: Gatos activa; Rumiantes y Caballos desactivadas sin tocar código",
+      "ok": true,
+      "detalle": "Inicio, Productos, Avicultura, Gatos, Mascotas, Ofertas, Servicios, Nosotros, Consejos, Contacto y ubicación"
+    },
+    {
+      "nombre": "Datos de contacto y horario nuevos",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Entorno de pruebas: noindex y sin banda de demo ni enlace a AgroGrow",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Página de la nueva categoría (200) y la desactivada no existe (404)",
+      "ok": true,
+      "detalle": "200 / 404"
+    },
+    {
+      "nombre": "Catálogo propio: 7 productos",
+      "ok": true,
+      "detalle": "7"
+    },
+    {
+      "nombre": "Precio bajo consulta: la tarjeta muestra «Consultar precio»",
+      "ok": true,
+      "detalle": "CANFEED Senior 12 kg · Senior Consultar precio Disponible en tienda Ver ficha Añadir"
+    },
+    {
+      "nombre": "Producto no disponible: sin botón de añadir y con consulta por WhatsApp",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Carrito: distingue subtotal con precio, productos pendientes de valoración e importe estimado conocido",
+      "ok": true,
+      "detalle": "Subtotal de productos con precio (1 ud.) 15,90 € Pendiente de valoración 1 producto Importe estimado conocido 15,90 € El importe final incluirá los productos con precio a consultar, que la tienda te confirmará. % Añade 2 sacos más de AviFeed y consigue un 5 % de descuento."
+    },
+    {
+      "nombre": "Mensaje: «precio a consultar» y aviso de importe pendiente, sin total definitivo",
+      "ok": true,
+      "detalle": "\"Hola, me gustaría realizar el siguiente pedido:\\n\\nProductos:\\n- 1 x CanFeed Senior 12 kg — precio a consultar.\\n- 1 x AviFeed Gallinas Puesta 25 kg — 15,90 €.\\n\\nSubtotal de productos con precio: 15,90 €.\\nImporte estimado conocido: 15,90 €.\\nPendiente de valorar: 1 producto con precio a consultar.\\n\\nModalidad: recogida en tienda.\\nNombre: Prueba.\\nObservaciones: ninguna.\\n\\n¿Podéis confirmarme disponibilidad, precio definitivo y condiciones de recogida?\\n\\nMuchas gracias.\""
+    },
+    {
+      "nombre": "WhatsApp real: abre wa.me con el número configurado y el mensaje bien codificado",
+      "ok": true,
+      "detalle": "https://wa.me/34600000001?text=Hola%2C%20me%20gustar%C3%ADa%20realizar%20el%20si"
+    },
+    {
+      "nombre": "Sin errores de JavaScript",
+      "ok": true,
+      "detalle": ""
+    }
+  ]
+}

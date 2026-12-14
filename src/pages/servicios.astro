@@ -16,7 +16,7 @@ const servicios = tienda.servicios.filter((s) => s.activo);
     <div class="servicios-lista" style="padding-bottom:3rem">
       {servicios.map((s) => (
         <article class="servicio-largo" id={s.clave}>
-          <img src={`/img/fotos/${s.foto}-640.webp`} alt="" width="640" height="360" loading="lazy" decoding="async" />
+          <img src={`/img/fotos/${s.foto}-640.webp`} alt="" width="640" height="400" loading="lazy" decoding="async" />
           <div class="servicio-largo-txt">
             <Icon n={s.icono} w={s.icono === 'whatsapp-logo' ? 'fill' : 'regular'} />
             <h2>{s.titulo}</h2>
@@ -27,6 +27,6 @@ const servicios = tienda.servicios.filter((s) => s.activo);
         </article>
       ))}
     </div>
-    <p class="nota-demo" style="padding-bottom:2rem">Fotografías ilustrativas. Cada establecimiento elige qué servicios ofrece; los demás no se muestran.</p>
+    {tienda.entorno === 'demo' && <p class="nota-demo" style="padding-bottom:2rem">Imágenes ilustrativas del establecimiento ficticio.</p>}
   </div>
 </Base>

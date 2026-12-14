@@ -7,7 +7,7 @@ import Asesor from '../../components/Asesor.astro';
 import { productos } from '../../lib/catalogo';
 import { tienda } from '../../../cliente/tienda.config';
 ---
-<Base titulo="Catálogo de piensos y alimentación animal" descripcion={`Catálogo de ${tienda.nombre}: piensos para ganadería, avicultura, caballos y perros. Filtra por especie, marca, formato y precio y prepara tu pedido por WhatsApp.`} activo="productos" evento={{ nombre: 'view_item_list', datos: { item_list_id: 'catalogo', item_list_name: 'Catálogo general' } }}>
+<Base titulo="Catálogo de piensos y alimentación animal" descripcion={`Catálogo de ${tienda.nombre}: piensos para rumiantes, avicultura, caballos y mascotas. Filtra por especie, marca, formato y precio y prepara tu pedido por WhatsApp.`} activo="productos" evento={{ nombre: 'view_item_list', datos: { item_list_id: 'catalogo', item_list_name: 'Catálogo general' } }}>
   <div class="contenedor">
     <Breadcrumbs items={[{ nombre: 'Catálogo' }]} />
     <header class="cab-pagina">

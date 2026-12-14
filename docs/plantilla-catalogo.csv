@@ -1,2 +1,2 @@
-sku;activo;destacado;fecha_alta;especie;gama;nombre;formato_kg;precio;disponibilidad;etapa;descripcion_corta;descripcion;imagen;imagen_definitiva;imagenes_extra;composicion;componentes_analiticos;modo_empleo;documentacion_url;relacionados
-XX-NUEVO-25;si;no;2027-01-15;ganaderia;Marca;Nombre del producto;25;0,00;en_stock;Mantenimiento;Frase corta para la tarjeta.;Descripción más larga para la ficha.;clave-imagen;no;;;;;;
+sku;activo;fecha_alta;especie;gama;nombre;formato_kg;precio;precio_visible;disponibilidad;etapa;tipo_producto;descripcion_corta;descripcion;caracteristicas;imagen;imagen_estado;imagenes_extra;composicion;componentes_analiticos;aditivos;modo_empleo;ficha_pdf;relacionados
+XX-NUEVO-25;si;2027-01-15;rumiantes;Marca;Nombre del producto;25;0,00;si;en_stock;Mantenimiento;Tipo de producto;Frase corta para la tarjeta.;Descripción más larga para la ficha.;Rasgo 1|Rasgo 2;clave-imagen;provisional;;;;;;;

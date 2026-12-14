@@ -34,83 +34,148 @@ const ok = (nombre, cond, detalle = '') => { res.push({ nombre, ok: !!cond, deta
   ok('Sin enlaces internos rotos', rotos.length === 0, rotos.join(', '));
   ok('Todas las páginas con noindex (modo demo)', sinNoindex.length === 0, sinNoindex.join(', '));
   const fichas = [...vistas].filter((v) => /^\/productos\/[^/]+\/$/.test(v));
-  ok('Existen las 16 fichas individuales', fichas.length === 16, `${fichas.length} fichas`);
+  ok('Catálogo: existen las 16 fichas individuales', fichas.length === 16, `${fichas.length} fichas`);
 
-  // 2. Correspondencia producto-imagen y SEO de ficha
-  let fallosFicha = [];
-  for (const f of fichas) {
-    await p.goto(BASE + f);
+  // 2. Catálogo: correspondencia producto-imagen-formato, SEO de ficha y ausencia de referencias antiguas
+  const csv = require('fs').readFileSync(require('path').join(__dirname, '../cliente/catalogo.csv'), 'utf8').trim().split('\n');
+  const cab = csv[0].split(';'); const filas = csv.slice(1).map((l) => Object.fromEntries(l.split(';').map((v, i) => [cab[i], v])));
+  const imgs = filas.map((f) => f.imagen); ok('Catálogo: cada referencia tiene su propia imagen (ninguna repetida)', new Set(imgs).size === 16, `${new Set(imgs).size} imágenes distintas`);
+  const fallosFicha = [], fallosImg = [];
+  for (const f of filas) {
+    const slug = `${f.gama} ${f.nombre} ${f.formato_kg} kg`.normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)/g, '');
+    const ruta = `/productos/${slug}/`;
+    const r = await p.goto(BASE + ruta);
+    if (!r || r.status() !== 200) { fallosFicha.push(`${ruta} (${r && r.status()})`); continue; }
     const d = await p.evaluate(() => ({
-      h1: document.querySelectorAll('h1').length, title: document.title, desc: document.querySelector('meta[name=description]')?.content || '',
+      h1: Array.from(document.querySelectorAll('h1')).map((h) => h.textContent.replace(/\s+/g, ' ').trim()), title: document.title, desc: document.querySelector('meta[name=description]')?.content || '',
       canon: document.querySelector('link[rel=canonical]')?.href || '', img: document.querySelector('[data-img-principal]')?.getAttribute('src') || '',
-      alt: document.querySelector('[data-img-principal]')?.alt || '', gama: document.querySelector('.ficha-cat')?.textContent || '',
-      ld: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((s) => JSON.parse(s.textContent)['@type']),
-      og: document.querySelector('meta[property="og:image"]')?.content || '',
+      alt: document.querySelector('[data-img-principal]')?.alt || '', sku: document.querySelector('.ficha-sku')?.textContent || '',
+      ld: Array.from(document.querySelectorAll('script[type="application/ld+json"]')).map((s) => JSON.parse(s.textContent)),
+      og: document.querySelector('meta[property="og:image"]')?.content || '', migas: document.querySelectorAll('.migas li, nav[aria-label*="igas"] li').length,
+      add: !!document.querySelector('[data-ficha] [data-add]'), wa: !!document.querySelector('[data-ficha] [data-wa="producto"]'), qty: !!document.querySelector('[data-ficha] [data-qty]'),
+      recogida: document.querySelector('.ficha-entrega')?.textContent || '', pendiente: document.body.textContent.includes('pendiente de incorporar'),
     }));
-    const gama = d.gama.split('·')[1].trim().toLowerCase();
-    if (d.h1 !== 1 || !d.desc || !d.canon.endsWith(f) || !d.img.includes(`/${gama}-`) || !d.alt || !d.ld.includes('Product') || !d.ld.includes('BreadcrumbList') || !d.og) fallosFicha.push(f);
+    const prod = d.ld.find((x) => x['@type'] === 'Product');
+    if (d.h1.length !== 1 || !d.desc || !d.canon.endsWith(ruta) || !d.alt || !prod || prod.sku !== f.sku || !d.ld.some((x) => x['@type'] === 'BreadcrumbList') || !d.og || !d.sku.includes(f.sku) || !d.add || !d.wa || !d.qty || !d.recogida.includes('Recogida') || !d.recogida.includes('Reparto') || d.pendiente) fallosFicha.push(ruta);
+    if (d.img !== `/img/productos/${f.imagen}-640.webp` || !d.h1[0].includes(`${f.formato_kg} kg`) || !d.h1[0].includes(f.nombre)) fallosImg.push(`${ruta}: ${d.img} / ${d.h1[0]}`);
   }
-  ok('Fichas: H1 único, metadescripción, canónica, ALT, Open Graph, datos estructurados Product y migas', fallosFicha.length === 0, fallosFicha.join(', '));
-  ok('Cada ficha muestra la imagen de su gama', fallosFicha.length === 0, 'imagen provisional por gama hasta tener las 16 individuales');
+  ok('Fichas: H1 único, SKU, metadescripción, canónica, ALT, Open Graph, datos Product y migas, cantidad, pedido, WhatsApp, recogida y reparto', fallosFicha.length === 0, fallosFicha.join(', '));
+  ok('Fichas: sin mensajes «pendiente de incorporar» repetidos', fallosFicha.length === 0);
+  ok('Correspondencia imagen, nombre y formato de cada ficha con el catálogo', fallosImg.length === 0, fallosImg.join(' | '));
+  const antiguos = ['Ponedoras Premium', 'Porcino', 'Terneros', 'Alta energía', 'Equino Fibra', 'Pollitos iniciación', 'Ganadería', 'RF-VACMAN', 'AF-GALPON', 'CF-ALTEN'];
+  const textoTodo = [];
+  for (const r of ['/', '/productos/', '/ofertas/', '/rumiantes/', '/mascotas/', '/servicios/', '/nosotros/']) { await p.goto(BASE + r); textoTodo.push(await p.evaluate(() => document.body.innerText + document.documentElement.innerHTML)); }
+  const quedan = antiguos.filter((x) => textoTodo.some((t) => t.includes(x)));
+  ok('Ausencia de referencias y categorías antiguas', quedan.length === 0, quedan.join(', '));
+  const imgRotas = [];
+  for (const r of ['/', '/productos/', '/ofertas/', '/nosotros/', '/servicios/', '/contacto/']) {
+    await p.goto(BASE + r); await p.evaluate(async () => { for (const i of document.querySelectorAll('img')) { i.loading = 'eager'; } window.scrollTo(0, document.body.scrollHeight); await new Promise((z) => setTimeout(z, 400)); });
+    await p.waitForLoadState('networkidle');
+    imgRotas.push(...await p.$$eval('img', (is) => is.filter((i) => i.complete && i.naturalWidth === 0).map((i) => `${location.pathname} ${i.getAttribute('src')}`)));
+  }
+  ok('Sin imágenes rotas', imgRotas.length === 0, imgRotas.join(', '));
 
-  // 3. Buscador y filtros
+  // 3. Buscador, filtros y ordenación
   await p.goto(BASE + '/productos/?q=gallinas');
   let n = await p.$eval('[data-num]', (e) => e.textContent);
   ok('Buscador: «gallinas» encuentra resultados', +n >= 1, `${n} resultados`);
   await p.goto(BASE + '/productos/?q=caballo%20senior');
-  n = await p.$eval('[data-num]', (e) => e.textContent); ok('Buscador: varias palabras («caballo senior»)', n === '1', `${n} resultado`);
+  n = await p.$eval('[data-num]', (e) => e.textContent); ok('Buscador: varias palabras («caballo senior» = EquiFeed Senior)', n === '1', `${n} resultado`);
+  await p.goto(BASE + '/productos/?q=grain');
+  n = await p.$eval('[data-num]', (e) => e.textContent); ok('Buscador: «grain» encuentra CanFeed Grain Free', n === '1', `${n} resultado`);
   await p.goto(BASE + '/productos/');
-  await p.check('input[name="especie"][value="perros"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por especie (perros = 4)', n === '4', n);
-  await p.check('input[name="kg"][value="12"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro combinado especie + formato (perros 12 kg = 2)', n === '2', n);
-  await p.click('.boton-limpiar'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Limpiar filtros', n === '16', n);
-  await p.check('input[name="gama"][value="EquiFeed"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por marca (EquiFeed = 4)', n === '4', n);
-  await p.click('.boton-limpiar'); await p.check('input[name="etapa"][value="Puesta"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por etapa (Puesta = 2)', n === '2', n);
-  await p.click('.boton-limpiar'); await p.check('input[name="promo"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro de promociones', +n >= 3, n);
+  await p.check('input[name="especie"][value="mascotas"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por especie (Mascotas = 5)', n === '5', n);
+  await p.check('input[name="kg"][value="12"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro combinado especie + formato (Mascotas 12 kg = 4)', n === '4', n);
+  await p.click('.boton-limpiar'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Limpiar filtros (16)', n === '16', n);
+  await p.check('input[name="gama"][value="EquiFeed"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por marca (EquiFeed = 3)', n === '3', n);
+  await p.click('.boton-limpiar'); await p.check('input[name="etapa"][value="Puesta"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro por etapa (Puesta = 1)', n === '1', n);
+  await p.click('.boton-limpiar'); await p.check('input[name="promo"]'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Filtro de promociones (4 AviFeed + Sport + 3 RumiFeed + Grain Free = 9)', n === '9', n);
   await p.click('.boton-limpiar'); await p.$eval('input[name="max"]', (i) => { i.value = '16'; i.dispatchEvent(new Event('input', { bubbles: true })); });
-  const precios = await p.$$eval('[data-prod]:not([hidden])', (els) => els.map((e) => +e.dataset.precio)); ok('Filtro de precio (hasta 16 €)', precios.length > 0 && precios.every((x) => x <= 16), `${precios.length} productos`);
+  const precios = await p.$$eval('[data-prod]:not([hidden])', (els) => els.map((e) => +e.dataset.precio)); ok('Filtro de precio (hasta 16 €: 5 productos)', precios.length === 5 && precios.every((x) => x <= 16), `${precios.length} productos`);
   await p.click('.boton-limpiar'); await p.selectOption('[data-orden]', 'precio-asc');
-  const orden = await p.$$eval('[data-prod]', (els) => els.map((e) => +e.dataset.precio)); ok('Ordenación por precio ascendente', orden.every((x, i) => i === 0 || orden[i - 1] <= x));
-  await p.goto(BASE + '/avicultura/'); n = await p.$eval('[data-num]', (e) => e.textContent); ok('Página de categoría Avicultura con 4 productos', n === '4', n);
+  const orden = await p.$$eval('[data-prod]', (els) => els.map((e) => +e.dataset.precio)); ok('Ordenación por precio ascendente', orden.every((x, i) => i === 0 || orden[i - 1] <= x), orden.join(' '));
+  await p.selectOption('[data-orden]', 'precio-desc');
+  const orden2 = await p.$$eval('[data-prod]', (els) => els.map((e) => +e.dataset.precio)); ok('Ordenación por precio descendente', orden2.every((x, i) => i === 0 || orden2[i - 1] >= x) && orden2[0] === 79.9);
+  for (const [c, num] of [['rumiantes', 4], ['avicultura', 4], ['caballos', 3], ['mascotas', 5]]) { await p.goto(BASE + `/${c}/`); n = await p.$eval('[data-num]', (e) => e.textContent); ok(`Categoría ${c} con ${num} productos`, n === String(num), n); }
+  await p.goto(BASE + '/');
+  const dest = await p.$$eval('#t-dest ~ * [data-prod], [aria-labelledby="t-dest"] [data-prod]', (els) => [...new Set(els.map((e) => e.dataset.sku))]);
+  ok('Inicio: 6 destacados configurados', dest.join(',') === 'AF-PUESTA-25,AF-MIXTUR-25,RF-VACUNO-25,EF-SPORT-20,CF-ADPOL-15,CF-GRAINF-12', dest.join(','));
 
-  // 4. Carrito: añadir, cantidades, importes, persistencia, mensaje
-  await p.goto(BASE + '/productos/avifeed-gallinas-ponedoras-25-kg/');
-  await p.click('[data-ficha] [data-mas]'); const imp = await p.$eval('[data-importe]', (e) => e.textContent);
-  ok('Selector de cantidad e importe en ficha (2 × 15,90 = 31,80 €)', imp.includes('31,80'), imp);
+  // 4. Carrito y pedido: el ejemplo del encargo (3 Gallinas Puesta + Sport + Adult Pollo)
+  await p.goto(BASE + '/productos/avifeed-gallinas-puesta-25-kg/');
+  await p.click('[data-ficha] [data-mas]'); await p.click('[data-ficha] [data-mas]'); const imp = await p.$eval('[data-importe]', (e) => e.textContent);
+  ok('Ficha: selector de cantidad e importe (3 × 15,90 = 47,70 €)', imp.includes('47,70'), imp);
   await p.click('[data-ficha] [data-add]');
-  await p.goto(BASE + '/productos/equifeed-equino-mantenimiento-20-kg/'); await p.click('[data-ficha] [data-add]');
-  await p.goto(BASE + '/perros/'); await p.click('[data-prod][data-texto*="cf-adpol-15"] [data-add]');
-  const cont = await p.$eval('.cab-carrito [data-contador]', (e) => e.textContent); ok('Contador del carrito (4 unidades)', cont === '4', cont);
-  await p.click('.cab-carrito'); const cajon = await p.$eval('#cajon-pedido', (d) => d.open); ok('Carrito lateral desplegable en escritorio', cajon);
-  const totalCajon = await p.$eval('[data-total-cajon]', (e) => e.textContent); ok('Total en el carrito lateral (80,20 €)', totalCajon.includes('80,20'), totalCajon);
+  const evAdd = await p.evaluate(() => window.agEventos.filter((e) => e.event === 'add_to_cart' || e.event === 'view_item').map((e) => e.event));
+  ok('Analítica: view_item y add_to_cart en la ficha', evAdd.includes('view_item') && evAdd.includes('add_to_cart'), evAdd.join(','));
+  await p.goto(BASE + '/productos/equifeed-sport-20-kg/'); await p.click('[data-ficha] [data-add]');
+  await p.goto(BASE + '/mascotas/'); await p.click('[data-prod][data-sku="CF-ADPOL-15"] [data-add]');
+  const cont = await p.$eval('.cab-carrito [data-contador]', (e) => e.textContent); ok('Añadir desde ficha y desde catálogo: contador 5 unidades', cont === '5', cont);
+  await p.click('.cab-carrito'); const cajon = await p.$eval('#cajon-pedido', (d) => d.open); ok('Carrito lateral en escritorio', cajon);
+  const resCajon = await p.$eval('#cajon-pedido [data-lista-cajon]', (e) => e.textContent.replace(/\s+/g, ' ')); ok('Carrito lateral: subtotal 99,50, descuento AviFeed 2,39 y total 97,11 €', resCajon.includes('99,50') && resCajon.includes('2,39') && resCajon.includes('97,11'), resCajon.slice(-160));
   await p.keyboard.press('Escape');
   await p.goto(BASE + '/pedido/'); await p.reload();
-  const total = await p.$eval('.resumen-total', (e) => e.textContent); ok('Persistencia tras recargar y total estimado 80,20 €', total.includes('80,20'), total.trim());
+  const total = await p.$eval('.resumen-total', (e) => e.textContent); ok('Persistencia tras recargar y total estimado 97,11 €', total.includes('97,11'), total.trim());
   await p.fill('#p-nombre', 'Prueba'); await p.fill('#p-obs', 'Lo recojo el sábado');
   const msg = await p.$eval('[data-vista]', (e) => e.value);
-  const esperado = ['Hola, me gustaría realizar el siguiente pedido:', '', '• 2 x AviFeed Gallinas ponedoras, 25 kg — 31,80 €.', '• 1 x EquiFeed Equino mantenimiento, 20 kg — 18,50 €.', '• 1 x CanFeed Adulto pollo y arroz, 15 kg — 29,90 €.', '', 'Total estimado: 80,20 €.', 'Modalidad: recogida en tienda.', 'Nombre: Prueba.', 'Observaciones: Lo recojo el sábado.', '', '¿Podéis confirmarme disponibilidad, precio definitivo y condiciones de recogida?', 'Muchas gracias.'].join('\n');
-  ok('Mensaje de WhatsApp del pedido igual al modelo', msg.replace(/ /g, ' ') === esperado, msg === esperado ? '' : JSON.stringify(msg));
+  const esperado = ['Hola, me gustaría realizar el siguiente pedido:', '', 'Productos:', '- 3 x AviFeed Gallinas Puesta 25 kg — 47,70 €.', '- 1 x EquiFeed Sport 20 kg — 21,90 €.', '- 1 x CanFeed Adult Pollo 15 kg — 29,90 €.', '', 'Subtotal: 99,50 €.', 'Descuento adicional AviFeed: −2,39 €.', 'Total estimado: 97,11 €.', '', 'Modalidad: recogida en tienda.', 'Nombre: Prueba.', 'Observaciones: Lo recojo el sábado.', '', '¿Podéis confirmarme disponibilidad, precio definitivo y condiciones de recogida?', '', 'Muchas gracias.'].join('\n');
+  ok('WhatsApp: mensaje del pedido completo igual al modelo (importes coinciden con el carrito)', msg.replace(/ /g, ' ') === esperado, msg.replace(/ /g, ' ') === esperado ? '' : JSON.stringify(msg));
+  const enc = encodeURIComponent(msg); ok('WhatsApp: codificación de caracteres (€, —, ñ, ¿, á) reversible en el enlace', decodeURIComponent(enc) === msg && enc.includes('%E2%82%AC') && enc.includes('%C2%BF'));
   await p.click('input[value="reparto"]'); await p.click('[data-form-pedido] [type=submit]');
-  const errLoc = await p.$eval('#e-localidad', (e) => !e.hidden); ok('Reparto exige localidad o código postal', errLoc);
+  const errLoc = await p.$eval('#e-localidad', (e) => !e.hidden); ok('Consulta de reparto exige localidad o código postal', errLoc);
   await p.fill('#p-localidad', '00000'); await p.click('[data-form-pedido] [type=submit]');
   const modal = await p.$eval('#whatsapp-demo', (d) => d.open); const txt = await p.$eval('#wa-demo-texto', (e) => e.value);
-  ok('Demo: el envío muestra el mensaje sin abrir WhatsApp', modal && txt.includes('consulta de reparto') && txt.includes('00000'));
-  const evs = await p.evaluate(() => window.agEventos.map((e) => e.event)); ok('Evento solicitud_pedido_whatsapp registrado (no cuenta como venta)', evs.includes('solicitud_pedido_whatsapp') && !evs.includes('purchase'), evs.join(','));
-  await p.click('#whatsapp-demo [data-cerrar] >> nth=0');
-  // modificar y eliminar
-  await p.click('[data-linea-mas="EF-MANT-20"]'); let t2 = await p.$eval('.resumen-total', (e) => e.textContent); ok('Modificar cantidad en el pedido (98,70 €)', t2.includes('98,70'), t2.trim());
-  await p.click('[data-linea-quitar="EF-MANT-20"]'); t2 = await p.$eval('.resumen-total', (e) => e.textContent); ok('Eliminar referencia del pedido (61,70 €)', t2.includes('61,70'), t2.trim());
-  // promoción por volumen
-  await p.click('[data-linea-mas="AF-GALPON-25"]'); t2 = await p.$eval('[data-resumen]', (e) => e.textContent);
-  ok('Promoción por volumen: 3 sacos ponedoras → 5 % (47,70 − 2,39)', t2.includes('2,39') && t2.includes('75,21'), t2.replace(/\s+/g, ' ').trim());
-  // promoción de precio
-  await p.goto(BASE + '/productos/equifeed-equino-sport-20-kg/'); const pr = await p.$eval('.ficha-precio', (e) => e.textContent);
-  ok('Promoción de precio visible con precio anterior (21,90 / 23,90)', pr.includes('21,90') && pr.includes('23,90'));
+  ok('Modo demo: el envío muestra y permite copiar el mensaje sin abrir WhatsApp', modal && txt.includes('consulta de reparto') && txt.includes('00000') && !!(await p.$('#whatsapp-demo [data-copiar]')));
+  const evs = await p.evaluate(() => window.agEventos.map((e) => e.event)); ok('Analítica: solicitud_pedido_whatsapp registrada y nunca «purchase»', evs.includes('solicitud_pedido_whatsapp') && evs.includes('begin_checkout') && !evs.includes('purchase'), [...new Set(evs)].join(','));
+  await p.click('#whatsapp-demo [data-cerrar] >> nth=0'); await p.click('input[value="recogida"]');
+  await p.click('[data-linea-mas="EF-SPORT-20"]'); let t2 = await p.$eval('.resumen-total', (e) => e.textContent); ok('Modificar cantidad (2 Sport: 119,01 €)', t2.includes('119,01'), t2.trim());
+  await p.click('[data-linea-quitar="EF-SPORT-20"]'); t2 = await p.$eval('.resumen-total', (e) => e.textContent); ok('Eliminar referencia (75,21 €)', t2.includes('75,21'), t2.trim());
+  // Venta incremental y volumen combinando referencias
+  await p.click('[data-linea-menos="AF-PUESTA-25"]'); let sug = await p.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  ok('Venta incremental: «Añade 1 saco más de AviFeed y consigue un 5 % de descuento»', sug.includes('Añade 1 saco más de AviFeed y consigue un 5 % de descuento') && !sug.includes('−'), sug.slice(-140));
+  await p.goto(BASE + '/productos/avifeed-mixtura-de-cereales-25-kg/'); await p.click('[data-ficha] [data-add]'); await p.goto(BASE + '/pedido/');
+  t2 = await p.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  ok('Volumen combinando referencias AviFeed (2 Puesta + 1 Mixtura: 46,70 − 2,34)', t2.includes('2,34') && t2.includes('74,26') && !t2.includes('Añade'), t2);
+  // Exclusión de RumiFeed Milk
+  await p.evaluate(() => localStorage.setItem('agrocentro-pedido-v1', JSON.stringify([{ sku: 'RF-VACUNO-25', cantidad: 9 }, { sku: 'RF-MILK-25', cantidad: 1 }]))); await p.reload();
+  t2 = await p.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  ok('Exclusión: RumiFeed Milk no cuenta para el −4 % (9 Vacuno + 1 Milk sin descuento)', !t2.includes('Descuento por volumen') && t2.includes('Añade 1 saco más de RumiFeed Vacuno, Ovino o Caprino'), t2);
+  await p.evaluate(() => localStorage.setItem('agrocentro-pedido-v1', JSON.stringify([{ sku: 'RF-VACUNO-25', cantidad: 9 }, { sku: 'RF-OVINO-25', cantidad: 1 }, { sku: 'RF-MILK-25', cantidad: 1 }]))); await p.reload();
+  t2 = await p.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  ok('Descuento porcentual por volumen RumiFeed (9 Vacuno + 1 Ovino: 139,60 × 4 % = 5,58; total 213,92)', t2.includes('5,58') && t2.includes('213,92'), t2);
+  // Repetir último pedido
+  await p.evaluate(() => { localStorage.setItem('agrocentro-ultimo-pedido-v1', JSON.stringify({ fecha: '2026-11-02', lineas: [{ sku: 'AF-PUESTA-25', cantidad: 3 }, { sku: 'RF-PORCEB-25', cantidad: 2 }, { sku: 'EF-SPORT-20', cantidad: 1 }] })); localStorage.setItem('agrocentro-pedido-v1', '[]'); });
+  await p.reload(); const visRep = await p.$eval('[data-vacio-pedido] [data-repetir]', (e) => !e.hidden);
+  await p.click('[data-vacio-pedido] [data-repetir]'); await p.waitForTimeout(200);
+  const avisoRep = await p.$eval('[data-aviso-repetir]', (e) => e.textContent); t2 = await p.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  const evR = await p.evaluate(() => window.agEventos.map((e) => e.event));
+  ok('Repetir último pedido: recupera líneas con precios y promociones de hoy, avisa de referencias eliminadas y no envía nada', visRep && avisoRep.includes('ya no está') && avisoRep.includes('Revisa') && t2.includes('2,39') && t2.includes('67,21') && evR.includes('repetir_pedido') && !(await p.$eval('#whatsapp-demo', (d) => d.open)), avisoRep);
+  // Promoción de precio y mensajes
+  await p.goto(BASE + '/productos/equifeed-sport-20-kg/'); const pr = await p.$eval('.ficha-precio', (e) => e.textContent);
+  ok('Descuento directo: EquiFeed Sport 21,90 con precio habitual 23,90 tachado', pr.includes('21,90') && pr.includes('23,90'));
+  await p.goto(BASE + '/productos/canfeed-grain-free-12-kg/'); const pg = await p.$eval('.ficha-precio', (e) => e.textContent);
+  ok('Campaña CanFeed Grain Free 44,90 (antes 49,90)', pg.includes('44,90') && pg.includes('49,90'));
+  await p.goto(BASE + '/productos/equifeed-sport-20-kg/');
   await p.click('[data-ficha] [data-wa="producto"]'); const tp = await p.$eval('#wa-demo-texto', (e) => e.value);
-  ok('Mensaje de consulta de producto', tp === 'Hola, estoy interesado en el producto EquiFeed Equino Sport, formato 20 kg. ¿Podéis confirmarme disponibilidad y precio?', tp);
+  ok('WhatsApp: consulta individual de producto', tp === 'Hola, estoy interesado en el producto EquiFeed Sport, formato 20 kg. ¿Podéis confirmarme disponibilidad y precio?', tp);
+  await p.click('#whatsapp-demo [data-cerrar] >> nth=0'); await p.click('.asesor [data-wa]'); const tap = await p.$eval('#wa-demo-texto', (e) => e.value);
+  ok('WhatsApp: asesoramiento desde la ficha identifica el producto', tap.includes('EquiFeed Sport') && tap.includes('asesoramiento'), tap);
   await p.goto(BASE + '/ofertas/'); await p.click('.promo [data-wa="promocion"] >> nth=0'); const tpr = await p.$eval('#wa-demo-texto', (e) => e.value);
-  ok('Mensaje de consulta de promoción', tpr.startsWith('Hola, he visto vuestra promoción de '), tpr);
+  ok('WhatsApp: consulta de promoción', tpr === 'Hola, he visto vuestra promoción de 5 % de descuento desde 3 sacos AviFeed y me gustaría recibir más información.', tpr);
   await p.goto(BASE + '/caballos/'); await p.click('.asesor [data-wa]'); const tas = await p.$eval('#wa-demo-texto', (e) => e.value);
-  ok('Mensaje de asesoramiento por especie', tas === 'Hola, necesito asesoramiento sobre alimentación para caballos. ¿Podéis ayudarme?', tas);
+  ok('WhatsApp: solicitud de asesoramiento por especie', tas === 'Hola, necesito asesoramiento sobre alimentación para caballos. ¿Podéis ayudarme?', tas);
+  const waZonas = {};
+  for (const r of ['/', '/productos/canfeed-puppy-12-kg/', '/ofertas/', '/pedido/', '/servicios/', '/contacto/']) { await p.goto(BASE + r); waZonas[r] = await p.$$eval('[data-wa]', (e) => e.length); }
+  ok('WhatsApp presente en cabecera, fichas, promociones, pedido, servicios y contacto', Object.values(waZonas).every((x) => x > 0), JSON.stringify(waZonas));
+  // Caducidad: con la fecha simulada en marzo de 2027 las campañas desaparecen y el carrito no aplica descuentos
+  const cc = await b.newContext({ viewport: { width: 1440, height: 900 } });
+  await cc.addInitScript(() => { const F = Date; const t = new F('2027-03-15T10:00:00').getTime(); class D extends F { constructor(...a) { super(...(a.length ? a : [t])); } static now() { return t; } } window.Date = D; localStorage.setItem('agrocentro-pedido-v1', JSON.stringify([{ sku: 'AF-PUESTA-25', cantidad: 3 }, { sku: 'EF-SPORT-20', cantidad: 1 }])); });
+  const pc = await cc.newPage(); await pc.goto(BASE + '/ofertas/');
+  const visibles = await pc.$$eval('.promo', (e) => e.filter((x) => !x.hidden).length);
+  await pc.goto(BASE + '/productos/equifeed-sport-20-kg/'); const pcad = await pc.$eval('.ficha-precio', (e) => e.textContent);
+  await pc.goto(BASE + '/pedido/'); const rcad = await pc.$eval('[data-resumen]', (e) => e.textContent.replace(/\s+/g, ' '));
+  ok('Caducidad: campañas vencidas se ocultan, el precio vuelve al habitual y el carrito no aplica descuentos', visibles === 0 && pcad.includes('23,90') && !pcad.includes('21,90') && rcad.includes('71,60') && !rcad.includes('−'), `${visibles} visibles; ${pcad.trim()}; ${rcad}`);
+  await cc.close();
 
   // 5. Móvil
   const m = await b.newContext({ viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true });
@@ -125,10 +190,17 @@ const ok = (nombre, cond, detalle = '') => { res.push({ nombre, ok: !!cond, deta
   await pm.click('.filtros-pie-movil [data-cerrar-filtros]');
   const pequeños = await pm.$$eval('button:not(.sr), a.btn, .barra-movil a', (els) => els.filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && r.height > 0 && (r.height < 40 || r.width < 40); }).map((e) => e.className || e.textContent.trim()).slice(0, 5));
   ok('Móvil: botones con tamaño táctil suficiente (≥ 40 px)', pequeños.length === 0, pequeños.join(' | '));
+  await pm.goto(BASE + '/productos/canfeed-adult-pollo-15-kg/');
+  const tapado = await pm.evaluate(() => { const out = []; for (const sel of ['[data-ficha] [data-add]', '[data-ficha] [data-wa]']) { const el = document.querySelector(sel); el.scrollIntoView({ block: 'end' }); window.scrollBy(0, 0); const r = el.getBoundingClientRect(); const top = document.elementFromPoint(r.left + r.width / 2, r.bottom - 4); if (!el.contains(top)) out.push(sel); } return out; });
+  await pm.evaluate(() => window.scrollTo(0, document.body.scrollHeight)); 
+  const pieVisible = await pm.evaluate(() => { const l = document.querySelector('.pie-legal'); const r = l.getBoundingClientRect(); const b = document.querySelector('.barra-movil').getBoundingClientRect(); return r.bottom <= b.top + 2; });
+  ok('Móvil: la barra inferior no tapa los botones de compra ni el final de la página', tapado.length === 0 && pieVisible, tapado.join(','));
+  const fuentes = await pm.$$eval('body *', (els) => els.filter((e) => e.childNodes.length && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && e.getClientRects().length && parseFloat(getComputedStyle(e).fontSize) < 11.5).map((e) => e.className || e.tagName).slice(0, 5));
+  ok('Móvil: sin textos por debajo de 11,5 px', fuentes.length === 0, fuentes.join(' | '));
   const anchos = {};
   for (const w of [320, 375, 390, 430, 768, 1440]) {
     const c = await b.newContext({ viewport: { width: w, height: 900 } }); const q = await c.newPage(); const malas = [];
-    for (const r of ['/', '/productos/', fichas[0], '/pedido/', '/ofertas/', '/servicios/', '/nosotros/', '/contacto/', '/privacidad/']) {
+    for (const r of ['/', '/productos/', fichas[0], '/productos/canfeed-grain-free-12-kg/', '/pedido/', '/ofertas/', '/servicios/', '/nosotros/', '/contacto/', '/privacidad/', '/mascotas/']) {
       await q.goto(BASE + r); const sw = await q.evaluate(() => document.documentElement.scrollWidth); if (sw > w) malas.push(`${r}=${sw}`);
     }
     anchos[w] = malas; await c.close();

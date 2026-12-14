@@ -66,21 +66,37 @@ export const tienda = {
     escribirResenaUrl: '',
   },
 
-  /** Categorías activas, en orden. Las claves deben coincidir con la columna «especie» del catálogo. */
+  /** Categorías, en orden. La clave debe coincidir con la columna «especie» del catálogo y da nombre a la URL (/rumiantes/).
+   *  activa: false oculta la categoría, su página y sus productos sin borrar nada.
+   *  icono: nombre de un icono de Phosphor (https://phosphoricons.com). foto: clave de public/img/fotos/<foto>-{480,800}.webp.
+   *  Ejemplos preparados para otros establecimientos (copiar y activar): gatos (cat), conejos (rabbit), pequenos-mamiferos (paw-print),
+   *  pajaros (bird), accesorios (bone), jardineria (plant), agricola (tractor), complementos (pill), material-ganadero (toolbox). */
   categorias: [
-    { clave: 'ganaderia', nombre: 'Ganadería', icono: 'cow', foto: 'cat-ganaderia', descripcion: 'Piensos para vacuno, terneros, ovino, caprino y porcino.', intro: 'Alimentación para tu explotación: vacuno, terneros, ovino, caprino y porcino. Te ayudamos a elegir el pienso adecuado para cada etapa.' },
-    { clave: 'avicultura', nombre: 'Avicultura', icono: 'bird', foto: 'cat-avicultura', descripcion: 'Alimentación para gallinas, pollitos y pollos.', intro: 'Todo para tus gallinas ponedoras, pollitos y pollos de corral, en formatos para casa y para pequeña explotación.' },
-    { clave: 'caballos', nombre: 'Caballos', icono: 'horse', foto: 'cat-caballos', descripcion: 'Piensos y fibra para cada tipo de actividad.', intro: 'Alimentación para caballos de paseo, deporte y edad avanzada, y forrajes complementarios para su dieta diaria.' },
-    { clave: 'perros', nombre: 'Perros', icono: 'dog', foto: 'cat-perros', descripcion: 'Alimento completo para cachorros y adultos.', intro: 'Alimento seco para perros de todas las edades y niveles de actividad, de compañía, caza o trabajo.' },
-  ],
+    { clave: 'rumiantes', activa: true, nombre: 'Rumiantes', icono: 'cow', foto: 'cat-rumiantes', descripcion: 'Piensos para vacuno, ovino y caprino, y leche en polvo.', intro: 'Alimentación para tu explotación de vacuno, ovino o caprino, y lactorreemplazantes. Te ayudamos a elegir la referencia y la cantidad adecuadas.' },
+    { clave: 'avicultura', activa: true, nombre: 'Avicultura', icono: 'bird', foto: 'cat-avicultura', descripcion: 'Piensos para gallinas, pollos y aves en crecimiento.', intro: 'Todo para tus gallinas ponedoras, pollos y aves en crecimiento, y mezcla de cereales para el corral.' },
+    { clave: 'caballos', activa: true, nombre: 'Caballos', icono: 'horse', foto: 'cat-caballos', descripcion: 'Piensos para cada tipo de actividad y edad.', intro: 'Alimentación para caballos de ocio, deporte y edad avanzada. Te orientamos según la actividad de tu caballo.' },
+    { clave: 'mascotas', activa: true, nombre: 'Mascotas', icono: 'dog', foto: 'cat-mascotas', descripcion: 'Alimento completo para perros de todas las edades.', intro: 'Alimento seco para perros: cachorros, adultos, sénior y la gama premium Grain Free.' },
+  ] as { clave: string; activa?: boolean; nombre: string; icono: string; foto: string; descripcion: string; intro: string }[],
+
+  /** Productos destacados del inicio (SKU del catálogo, en orden). Recomendado: 6. */
+  destacados: ['AF-PUESTA-25', 'AF-MIXTUR-25', 'RF-VACUNO-25', 'EF-SPORT-20', 'CF-ADPOL-15', 'CF-GRAINF-12'],
+
+  /** Fotografías del establecimiento (clave de public/img/fotos/<clave>-<ancho>.webp). Vacío = no se muestra. */
+  fotos: {
+    fachada: 'fachada',
+    cercania: 'atencion',
+    preparacion: 'cercania-mostrador',
+    almacen: 'almacen',
+    reparto: 'reparto',
+  },
 
   /** Servicios. «activo: false» los oculta en toda la web. */
   servicios: [
-    { clave: 'asesoramiento', activo: true, icono: 'chat-circle-text', foto: 'cercania-mostrador', titulo: 'Asesoramiento en alimentación animal', texto: 'Te orientamos para elegir el alimento adecuado según la especie, la edad y la actividad de tus animales.', cta: 'Pedir asesoramiento' },
-    { clave: 'venta', activo: true, icono: 'grains', foto: 'almacen', titulo: 'Venta de piensos y complementos', texto: 'Piensos para ganadería, avicultura, caballos y perros, con stock en tienda de las referencias habituales.', cta: 'Ver catálogo', enlace: '/productos/' },
-    { clave: 'recogida', activo: true, icono: 'storefront', foto: 'almacen', titulo: 'Recogida en tienda', texto: 'Haz tu pedido por WhatsApp y recógelo en el mostrador cuando te confirmemos que está preparado.', cta: 'Hacer un pedido', enlace: '/pedido/' },
-    { clave: 'reparto', activo: true, icono: 'truck', foto: 'ganadero', titulo: 'Consulta de reparto a domicilio', texto: 'Consúltanos si llegamos a tu localidad y en qué condiciones. Te lo confirmamos antes de preparar el pedido.', cta: 'Consultar reparto' },
-    { clave: 'encargos', activo: true, icono: 'package', foto: 'almacen', titulo: 'Encargos especiales', texto: '¿Buscas un producto o un formato que no ves en el catálogo? Dinos cuál y te decimos si podemos traerlo.', cta: 'Hacer un encargo' },
+    { clave: 'asesoramiento', activo: true, icono: 'chat-circle-text', foto: 'atencion', titulo: 'Asesoramiento en alimentación animal', texto: 'Te orientamos para elegir el alimento adecuado según la especie, la edad y la actividad de tus animales.', cta: 'Pedir asesoramiento' },
+    { clave: 'venta', activo: true, icono: 'grains', foto: 'almacen', titulo: 'Venta de piensos y complementos', texto: 'Piensos para rumiantes, avicultura, caballos y mascotas, con existencias en tienda de las referencias habituales.', cta: 'Ver catálogo', enlace: '/productos/' },
+    { clave: 'recogida', activo: true, icono: 'storefront', foto: 'fachada', titulo: 'Recogida en tienda', texto: 'Haz tu pedido por WhatsApp y recógelo en el mostrador cuando te confirmemos que está preparado.', cta: 'Hacer un pedido', enlace: '/pedido/' },
+    { clave: 'reparto', activo: true, icono: 'truck', foto: 'reparto', titulo: 'Consulta de reparto a domicilio', texto: 'Consúltanos si llegamos a tu localidad y en qué condiciones. Te lo confirmamos antes de preparar el pedido.', cta: 'Consultar reparto' },
+    { clave: 'encargos', activo: true, icono: 'package', foto: 'cercania-mostrador', titulo: 'Encargos especiales', texto: '¿Buscas un producto o un formato que no ves en el catálogo? Dinos cuál y te decimos si podemos traerlo.', cta: 'Hacer un encargo' },
     { clave: 'pequenos', activo: true, icono: 'farm', foto: 'rebano', titulo: 'Atención a pequeños productores', texto: 'Gallinas en casa, un par de caballos o un pequeño rebaño: te atendemos igual de bien.', cta: 'Hablar con la tienda' },
     { clave: 'profesionales', activo: true, icono: 'handshake', foto: 'ganadero', titulo: 'Atención a profesionales', texto: 'Para explotaciones y centros hípicos: pedidos recurrentes y consulta de cantidades.', cta: 'Contactar' },
     { clave: 'whatsapp', activo: true, icono: 'whatsapp-logo', foto: 'pedido-movil', titulo: 'Pedidos por WhatsApp', texto: 'Prepara tu pedido en la web y envíanoslo por WhatsApp. Sin registrarte y sin pagar por adelantado.', cta: 'Cómo funciona', enlace: '/pedido/' },
@@ -106,6 +122,8 @@ export const tienda = {
     producto: 'Hola, estoy interesado en el producto {producto}, formato {formato}. ¿Podéis confirmarme disponibilidad y precio?',
     promocion: 'Hola, he visto vuestra promoción de {campana} y me gustaría recibir más información.',
     asesoramiento: 'Hola, necesito asesoramiento sobre alimentación para {especie}. ¿Podéis ayudarme?',
+    /** Asesoramiento desde una ficha de producto: identifica el producto que se está consultando. */
+    asesoramientoProducto: 'Hola, estoy viendo el producto {producto}, formato {formato}, y necesito asesoramiento para elegir el alimento adecuado. ¿Podéis ayudarme?',
     general: 'Hola, os escribo desde vuestra web. ',
   },
 
@@ -121,8 +139,8 @@ export const tienda = {
 
   seo: {
     tituloInicio: 'Agrocentro · Piensos y alimentación animal en Villaejemplo',
-    descripcionInicio: 'Piensos y alimentación para ganadería, avicultura, caballos y perros. Prepara tu pedido en la web y envíalo por WhatsApp. Recogida en tienda.',
-    imagenCompartir: '/img/fotos/hero-campo-1600.webp',
+    descripcionInicio: 'Piensos y alimentación para rumiantes, avicultura, caballos y mascotas. Prepara tu pedido en la web y envíalo por WhatsApp. Recogida en tienda.',
+    imagenCompartir: '/img/fotos/fachada-1600.webp',
   },
 
   analitica: {
@@ -141,9 +159,10 @@ export const tienda = {
   banners: [
     {
       titulo: 'Nutrición animal para un campo más fuerte',
-      texto: 'Piensos, complementos y soluciones para ganadería, avicultura, caballos y mascotas. Todo lo que necesitas para tus animales, con el asesoramiento de tu tienda de confianza.',
+      texto: 'Piensos, complementos y soluciones para rumiantes, avicultura, caballos y mascotas. Todo lo que necesitas para tus animales, con el asesoramiento de tu tienda de confianza.',
       foto: 'hero-campo',
-      sacos: ['rumifeed', 'avifeed', 'equifeed', 'canfeed'],
+      /** Imágenes de producto (claves de public/img/productos/) que acompañan al texto. */
+      sacos: ['avifeed-puesta-25kg', 'rumifeed-caprino-25kg', 'equifeed-sport-20kg', 'canfeed-adult-pollo-15kg'],
       botones: [
         { texto: 'Ver catálogo', enlace: '/productos/' },
         { texto: 'Hablar con un especialista', whatsapp: 'asesoramiento' },
@@ -151,8 +170,15 @@ export const tienda = {
     },
   ],
 
-  /** Enlace discreto en el pie. Vacío para ocultarlo. */
-  creditos: { texto: 'Desarrollado por AgroGrow', enlace: '' },
+  /** Pie de página: crédito y llamada a la acción de AgroGrow. Vacíos para ocultarlos (webs de clientes). */
+  creditos: {
+    texto: 'Web de demostración desarrollada por AgroGrow',
+    enlace: '',
+    ctaTitulo: '¿Quieres una web como esta para tu negocio?',
+    ctaTexto: 'Descubre cómo AgroGrow puede ayudarte a digitalizar tu establecimiento.',
+    ctaBoton: 'Quiero una web como esta',
+    ctaEnlace: 'https://agrogrow-pruebas.agrogrow.workers.dev/web/#web-catalogo',
+  },
 };
 
 export type Tienda = typeof tienda;

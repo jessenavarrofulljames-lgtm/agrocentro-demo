@@ -20,10 +20,12 @@ import { tienda } from '../../cliente/tienda.config';
         <h2 id="t-lineas">Productos</h2>
         <div data-lineas aria-live="polite"></div>
         <div class="resumen-filas" data-resumen></div>
+        <div class="aviso-repetir" data-aviso-repetir role="status" hidden></div>
         <p class="nota-mini" style="margin-top:.75rem">{tienda.precios.nota}</p>
         <div class="acciones" style="margin-top:1rem">
           <a class="btn btn-borde btn-sm" href="/productos/"><Icon n="arrow-left" w="bold" /><span>Seguir comprando</span></a>
           <button type="button" class="btn btn-borde btn-sm" data-vaciar><Icon n="trash" /><span>Vaciar pedido</span></button>
+          <button type="button" class="btn btn-borde btn-sm" data-repetir hidden><Icon n="clock-counter-clockwise" /><span>Añadir mi último pedido</span></button>
         </div>
       </section>
 
@@ -69,12 +71,16 @@ import { tienda } from '../../cliente/tienda.config';
       <Icon n="shopping-cart" />
       <p><strong>Tu pedido está vacío.</strong></p>
       <p>Añade productos desde el catálogo o pregúntanos por WhatsApp lo que necesitas.</p>
-      <a class="btn btn-rojo" href="/productos/">Ver catálogo</a>
+      <div class="acciones" style="justify-content:center">
+        <a class="btn btn-rojo" href="/productos/">Ver catálogo</a>
+        <button type="button" class="btn btn-borde" data-repetir hidden><Icon n="clock-counter-clockwise" /><span>Repetir mi último pedido</span></button>
+      </div>
+      <p class="nota-mini" data-repetir-nota hidden></p>
     </div>
   </div>
 </Base>
 <script>
-  import { carrito, lineaHtml, abrirWhatsApp, evento } from '../scripts/app';
+  import { carrito, lineaHtml, resumenHtml, abrirWhatsApp, evento } from '../scripts/app';
   import { euros } from '../lib/precios';
   import { mensajePedido, type DatosPedido } from '../lib/mensaje';
   const raiz = document.querySelector<HTMLElement>('[data-pedido]')!;
@@ -94,9 +100,7 @@ import { tienda } from '../../cliente/tienda.config';
     const foco = document.activeElement as HTMLElement | null; const focoSku = foco?.dataset?.lineaQty;
     raiz.querySelector('[data-lineas]')!.innerHTML = `<ul class="lineas">${r.detalle.map((l) => lineaHtml(l)).join('')}</ul>`;
     if (focoSku) raiz.querySelector<HTMLElement>(`[data-linea-qty="${focoSku}"]`)?.focus();
-    raiz.querySelector('[data-resumen]')!.innerHTML = `<p><span>Subtotal (${r.unidades} ${r.unidades === 1 ? 'unidad' : 'unidades'})</span><span>${euros(r.subtotal)}</span></p>`
-      + r.descuentos.map((d) => `<p class="descuento"><span>${d.promo.titulo}</span><span>−${euros(d.importe)}</span></p>`).join('')
-      + `<p class="resumen-total"><strong>Total estimado</strong><strong>${euros(r.total)}</strong></p>`;
+    raiz.querySelector('[data-resumen]')!.innerHTML = resumenHtml(r);
     const d = datos();
     locCampo.hidden = d.modalidad !== 'reparto';
     vista.value = mensajePedido(r, d);
@@ -117,7 +121,29 @@ import { tienda } from '../../cliente/tienda.config';
     const faltaLoc = d.modalidad === 'reparto' && !d.localidad.trim(); eL.hidden = !faltaLoc; if (faltaLoc) ok = false;
     if (!ok) { (form.querySelector('[aria-invalid="true"], #p-localidad') as HTMLElement)?.focus(); return; }
     const r = carrito.resumen();
-    abrirWhatsApp(mensajePedido(r, d), 'pedido', { value: r.total, currency: 'EUR', unidades: r.unidades, modalidad: d.modalidad });
+    abrirWhatsApp(mensajePedido(r, d), 'pedido', { value: r.total, currency: 'EUR', unidades: r.unidades, modalidad: d.modalidad, pendientes: r.pendientes });
+    carrito.guardarUltimo(); pintarRepetir();
   });
+  /* Repetir mi último pedido: recupera las referencias con los precios y promociones actuales. No envía nada. */
+  const avisoRep = raiz.querySelector<HTMLElement>('[data-aviso-repetir]')!;
+  const fechaTxt = (f: string) => f.split('-').reverse().join('/');
+  function pintarRepetir() {
+    const u = carrito.ultimo();
+    document.querySelectorAll<HTMLElement>('[data-repetir]').forEach((b) => (b.hidden = !u));
+    const nota = document.querySelector<HTMLElement>('[data-repetir-nota]')!;
+    nota.hidden = !u; if (u) nota.textContent = `Tu último pedido enviado desde este dispositivo es del ${fechaTxt(u.fecha)}.`;
+  }
+  function repetir() {
+    const res = carrito.repetirUltimo(); if (!res) return;
+    const partes = [`Hemos recuperado tu pedido del ${fechaTxt(res.fecha)} con los precios y promociones de hoy.`];
+    if (res.eliminadas) partes.push(`${res.eliminadas} ${res.eliminadas === 1 ? 'referencia ya no está' : 'referencias ya no están'} en el catálogo.`);
+    if (res.noDisponibles.length) partes.push(`No disponible ahora: ${res.noDisponibles.map((p) => `${p.gama} ${p.nombre}`).join(', ')}.`);
+    partes.push('Revisa los productos y las cantidades antes de enviarlo.');
+    avisoRep.textContent = partes.join(' '); avisoRep.hidden = false;
+    avisoRep.scrollIntoView({ block: 'nearest' });
+  }
+  document.querySelectorAll<HTMLElement>('[data-repetir]').forEach((b) => b.addEventListener('click', repetir));
+  if (new URLSearchParams(location.search).get('repetir') === '1') { history.replaceState(null, '', location.pathname); repetir(); }
+  pintarRepetir();
   pintar();
 </script>

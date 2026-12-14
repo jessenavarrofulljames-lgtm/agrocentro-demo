@@ -11,10 +11,14 @@ const comoLlegar = tienda.entorno === 'demo' ? '#como-llegar-demo' : `https://ww
 <div class="ubicacion">
   <div>
     {titulo && <><p class="antetitulo">Ven a vernos</p><h2>Ubicación y contacto</h2></>}
-    <div class="foto-pendiente" style="margin-bottom:1.25rem">
-      <Icon n="storefront" />
-      <span><strong>Fotografía exterior del establecimiento</strong><br />Pendiente: la aporta cada cliente.</span>
-    </div>
+    {tienda.fotos.fachada ? (
+      <figure class="foto-fachada">
+        <img src={`/img/fotos/${tienda.fotos.fachada}-640.webp`} srcset={`/img/fotos/${tienda.fotos.fachada}-640.webp 640w, /img/fotos/${tienda.fotos.fachada}-1100.webp 1100w`} sizes="(min-width: 1024px) 560px, 100vw" alt={`Fachada de ${tienda.nombre}`} width="640" height="360" loading="lazy" decoding="async" />
+        {tienda.entorno === 'demo' && <figcaption class="pie-foto">Imagen ilustrativa del establecimiento ficticio.</figcaption>}
+      </figure>
+    ) : (
+      <div class="foto-pendiente" style="margin-bottom:1.25rem"><Icon n="storefront" /><span><strong>Fotografía exterior del establecimiento</strong></span></div>
+    )}
     <ul class="datos-lista">
       <li><Icon n="map-pin" /><span><strong>Dirección</strong>{c.direccion}, {c.codigoPostal} {c.localidad} ({c.provincia})</span></li>
       <li><Icon n="phone" /><span><strong>Teléfono</strong><a href={`tel:${c.telefonoEnlace}`} data-evento="clic_telefono">{c.telefono}</a></span></li>

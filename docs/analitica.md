@@ -1,20 +1,30 @@
-# Analítica comercial
+# Analítica comercial · v2
 
-Todos los eventos pasan por una única función (`evento()` en `src/scripts/app.ts`) que los añade a `window.dataLayer` y, si GA4 está configurado y aceptado, los envía con `gtag`.
+Todos los eventos pasan por `evento()` (`src/scripts/app.ts`): se añaden a `window.dataLayer` (y `window.agEventos`) y, solo si GA4 está configurado **y** el visitante acepta cookies, se envían con `gtag`. Sin GA4 no hay cookies ni aviso. Cloudflare Web Analytics (sin cookies) cuenta visitas aparte.
 
-| Evento | Cuándo | Significado |
+| Evento | Cuándo | Nivel |
 |---|---|---|
-| view_item_list | Catálogo y páginas de especie | Visita a categoría |
-| view_item | Ficha de producto | Visualización de producto |
-| search | Búsqueda en el catálogo | Término y nº de resultados |
-| view_promotion / select_promotion | Página de ofertas / clic en una promoción | Interés en campañas |
-| add_to_cart / remove_from_cart | Añadir o quitar | Carrito |
-| begin_checkout | Primer foco en el formulario del pedido | Inicio de solicitud |
-| solicitud_pedido_whatsapp | Clic en «Enviar mi pedido por WhatsApp» | **Solicitud** de pedido (no venta) |
-| clic_whatsapp | Cualquier otro botón de WhatsApp (origen: producto, promoción, general) | Contacto |
-| solicitud_asesoramiento | Botones de asesoramiento | Petición de consejo |
-| clic_telefono / clic_como_llegar | Llamar / Cómo llegar | Contacto y visita |
+| (página vista) | Cualquier página | **Visita** |
+| view_item_list | Catálogo y páginas de categoría | Interacción: categoría |
+| view_item | Ficha de producto | Interacción: producto |
+| search | Búsqueda en el catálogo (término y nº de resultados) | Interacción |
+| view_promotion / select_promotion | Página de ofertas / clic en una promoción | Interacción |
+| add_to_cart / remove_from_cart | Añadir o quitar del pedido | Interacción: carrito |
+| begin_checkout | Primer uso del formulario de pedido | Interacción: inicio de solicitud |
+| repetir_pedido | «Repetir mi último pedido» | Interacción: recompra |
+| descarga_ficha_tecnica | Botón de ficha PDF (solo si existe) | Interacción |
+| clic_como_llegar | «Cómo llegar» | Contacto / visita física |
+| clic_telefono | Llamar | **Contacto** |
+| clic_whatsapp | WhatsApp de producto, promoción, servicios, contacto, cabecera… (con `origen`) | **Contacto** |
+| solicitud_asesoramiento | Botones de asesoramiento (con producto si lo hay) | **Solicitud** de consejo |
+| solicitud_pedido_whatsapp | «Enviar mi pedido por WhatsApp» (con importe estimado y nº de productos pendientes de valorar) | **Solicitud** de pedido |
+| clic_ver_resenas / clic_escribir_resena | Enlaces a Google | Interacción |
+| clic_agrogrow | CTA «Quiero una web como esta» (solo demo) | Captación AgroGrow |
 
-**Ventas confirmadas:** la web no puede saberlo (se cierran por WhatsApp). Se registran a mano por el establecimiento o AgroGrow (p. ej. hoja mensual: solicitudes recibidas → confirmadas → importe), y se comparan con `solicitud_pedido_whatsapp`. Nunca contar un clic como venta.
+## Visita ≠ interacción ≠ solicitud ≠ venta
+- Un **clic en WhatsApp** es un contacto, no un pedido.
+- Una **solicitud de pedido** es un mensaje preparado; el cliente aún puede no enviarlo o cambiarlo.
+- La **venta confirmada** no la puede saber la web (se cierra por WhatsApp o en tienda). Se registra a mano (hoja mensual: solicitudes recibidas → confirmadas → importe) y se compara con `solicitud_pedido_whatsapp`. Nunca contar un clic como venta.
 
-**Consentimiento:** sin GA4 configurado no hay cookies ni aviso. Con GA4, el script solo se carga tras «Aceptar». Cloudflare Web Analytics no usa cookies.
+## En GA4 (cuando se configure)
+Marcar como eventos clave: `solicitud_pedido_whatsapp`, `solicitud_asesoramiento`, `clic_telefono`, `clic_whatsapp`, `clic_como_llegar`. Los nombres de comercio (`view_item`, `add_to_cart`, `begin_checkout`) siguen el estándar de GA4 para usar sus informes de embudo.

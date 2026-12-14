@@ -10,7 +10,7 @@
     "preview": "astro preview",
     "check": "node scripts/check.mjs",
     "catalogo:validar": "node scripts/validar-catalogo.mjs",
-    "imagenes": "node scripts/optimizar-imagenes.mjs"
+    "imagenes": "python3 scripts/imagenes-producto.py"
   },
   "engines": { "node": ">=22" },
   "dependencies": {

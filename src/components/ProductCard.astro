@@ -1,5 +1,6 @@
 ---
 import Icon from './Icon.astro';
+import WaBoton from './WaBoton.astro';
 import { type Producto, precioDe, imgSaco, urlProducto, promosDeProducto, disponibilidadTxt } from '../lib/catalogo';
 import { euros, kgTxt, precioKg } from '../lib/precios';
 interface Props { p: Producto; orden?: number; h?: 'h2' | 'h3' }
@@ -8,32 +9,38 @@ const { precio, anterior, promo } = precioDe(p);
 const promos = promosDeProducto(p);
 const etiqueta = promo ? promo.etiqueta : promos[0]?.etiqueta;
 const Tag = h;
-const texto = `${p.gama} ${p.nombre} ${p.etapa} ${p.especie} ${p.kg} kg ${p.sku} ${p.descripcionCorta}`.toLowerCase();
+const texto = `${p.gama} ${p.nombre} ${p.etapa} ${p.tipoProducto} ${p.especie} ${p.kg} kg ${p.sku} ${p.descripcionCorta}`.toLowerCase();
+const premium = promos.some((x) => x.premium) || /grain free/i.test(p.nombre);
+const agotado = p.disponibilidad === 'agotado';
 ---
-<article class="tarjeta-prod" data-prod
-  data-especie={p.especie} data-gama={p.gama} data-kg={p.kg} data-etapa={p.etapa} data-precio={precio}
+<article class:list={['tarjeta-prod', { 'tarjeta-prod--premium': premium }]} data-prod data-sku={p.sku}
+  data-especie={p.especie} data-gama={p.gama} data-kg={p.kg} data-etapa={p.etapa} data-precio={p.precioVisible ? precio : ''}
   data-promo={promos.length ? '1' : '0'} data-fecha={p.fechaAlta} data-orden={orden} data-texto={texto}>
   <a href={urlProducto(p)} class="tarjeta-prod-img" tabindex="-1" aria-hidden="true">
     <img src={imgSaco(p.imagen, 320)} srcset={`${imgSaco(p.imagen, 320)} 320w, ${imgSaco(p.imagen, 640)} 640w`} sizes="(min-width: 1024px) 220px, 45vw"
-      alt="" width="320" height="470" loading="lazy" decoding="async" />
-    {etiqueta && <span class="etq etq-promo">{etiqueta}</span>}
-    {!p.imagenDefinitiva && <span class="etq etq-gama">Imagen de la gama</span>}
+      alt="" width="320" height="400" loading="lazy" decoding="async" />
+    {etiqueta && <span class="etq etq-promo" data-desde={(promo ?? promos[0])?.desde} data-hasta={(promo ?? promos[0])?.hasta}>{etiqueta}</span>}
+    {p.imagenEstado === 'gama' && <span class="etq etq-gama">Imagen de la gama</span>}
   </a>
   <div class="tarjeta-prod-cuerpo">
-    <p class="tarjeta-prod-gama">{p.gama}</p>
+    <p class="tarjeta-prod-gama">{p.gama}{premium && <span class="etq-premium">Premium</span>}</p>
     <Tag class="tarjeta-prod-nombre"><a href={urlProducto(p)}>{p.nombre}</a></Tag>
-    <p class="tarjeta-prod-formato">Saco de {kgTxt(p.kg)} · {p.etapa}</p>
-    <p class="precio">
-      <span class:list={['precio-actual', { 'precio-oferta': anterior }]}>{euros(precio)}</span>
-      {anterior && <s class="precio-anterior"><span class="sr">Antes </span>{euros(anterior)}</s>}
-      <span class="precio-kg">{precioKg(precio, p.kg)}</span>
-    </p>
+    <p class="tarjeta-prod-formato">{kgTxt(p.kg)} · {p.etapa}</p>
+    {p.precioVisible ? (
+      <p class="precio" data-precio-promo={anterior ? '' : undefined} data-base={p.precio} data-kg={p.kg} data-desde={promo?.desde} data-hasta={promo?.hasta}>
+        <span class:list={['precio-actual', { 'precio-oferta': anterior }]}>{euros(precio)}</span>
+        {anterior && <s class="precio-anterior"><span class="sr">Antes </span>{euros(anterior)}</s>}
+        <span class="precio-kg">{precioKg(precio, p.kg)}</span>
+      </p>
+    ) : <p class="precio"><span class="precio-consulta">Consultar precio</span></p>}
     <p class:list={['disp', `disp-${p.disponibilidad}`]}>{disponibilidadTxt[p.disponibilidad]}</p>
     <div class="tarjeta-prod-acciones">
       <a class="btn btn-borde btn-sm" href={urlProducto(p)} aria-label={`Ver ficha de ${p.gama} ${p.nombre}`}>Ver ficha</a>
-      <button type="button" class="btn btn-rojo btn-sm" data-add={p.sku} aria-label={`Añadir ${p.gama} ${p.nombre} a mi pedido`} disabled={p.disponibilidad === 'agotado'}>
-        <Icon n="shopping-cart" w="bold" /><span>Añadir</span>
-      </button>
+      {agotado
+        ? <WaBoton origen="producto" datos={{ producto: p.nombreCompleto, formato: kgTxt(p.kg), sku: p.sku }} texto="Consultar" class="btn btn-wa btn-sm" etiqueta={`Consultar ${p.gama} ${p.nombre} por WhatsApp`} />
+        : <button type="button" class="btn btn-rojo btn-sm" data-add={p.sku} aria-label={`Añadir ${p.gama} ${p.nombre} a mi pedido`}>
+            <Icon n="shopping-cart" w="bold" /><span>Añadir</span>
+          </button>}
     </div>
   </div>
 </article>

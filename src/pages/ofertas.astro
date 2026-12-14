@@ -4,11 +4,11 @@ import Breadcrumbs from '../components/Breadcrumbs.astro';
 import PromoCard from '../components/PromoCard.astro';
 import ProductCard from '../components/ProductCard.astro';
 import Asesor from '../components/Asesor.astro';
-import { promosVigentes, porSku, productos, promosDeProducto } from '../lib/catalogo';
+import { promosVigentes, productos, promosDeProducto, productosDePromo } from '../lib/catalogo';
 const ordenadas = [...promosVigentes].sort((a, b) => Number(!!b.destacada) - Number(!!a.destacada));
 const enPromo = productos.filter((p) => promosDeProducto(p).length > 0);
 ---
-<Base titulo="Ofertas y promociones" descripcion="Ofertas del mes y promociones por volumen en piensos para ganadería, avicultura, caballos y perros. Consulta condiciones y vigencia." activo="ofertas" evento={{ nombre: 'view_promotion', datos: { promociones: promosVigentes.map((p) => p.id) } }}>
+<Base titulo="Ofertas y promociones" descripcion="Ofertas del mes y promociones por volumen en piensos para rumiantes, avicultura, caballos y mascotas. Consulta condiciones y vigencia." activo="ofertas" evento={{ nombre: 'view_promotion', datos: { promociones: promosVigentes.map((p) => p.id) } }}>
   <div class="contenedor">
     <Breadcrumbs items={[{ nombre: 'Ofertas' }]} />
     <header class="cab-pagina">
@@ -17,18 +17,17 @@ const enPromo = productos.filter((p) => promosDeProducto(p).length > 0);
     </header>
     {ordenadas.length === 0 && <p class="sin-resultados">Ahora mismo no hay promociones activas. Pregúntanos por WhatsApp: a veces tenemos ofertas en tienda.</p>}
     <div class="promos">{ordenadas.map((pr, i) => <PromoCard pr={pr} grande={i === 0} />)}</div>
-    {ordenadas.filter((pr) => (pr.skus?.length ?? 0) > 1).map((pr) => (
+    {ordenadas.filter((pr) => productosDePromo(pr).length > 1).map((pr) => (
       <section class="seccion" style="padding-bottom:0" id={`promo-${pr.id}-productos`} data-hasta={pr.hasta} data-desde={pr.desde} aria-labelledby={`t-${pr.id}`}>
         <h2 id={`t-${pr.id}`}>{pr.titulo}</h2>
         <p>{pr.resumen}</p>
-        <div class="rejilla-prod rejilla-prod--4">{pr.skus!.map((s, i) => porSku[s] && <ProductCard p={porSku[s]} orden={i} />)}</div>
+        <div class="rejilla-prod rejilla-prod--4">{productosDePromo(pr).map((x, i) => <ProductCard p={x} orden={i} />)}</div>
       </section>
     ))}
     <section class="seccion" aria-labelledby="t-todos">
       <h2 id="t-todos">Todos los productos en promoción</h2>
       <div class="rejilla-prod rejilla-prod--4">{enPromo.map((p, i) => <ProductCard p={p} orden={i} />)}</div>
     </section>
-    <p class="nota-demo">Promociones de demostración, sin validez comercial. En la web de cada cliente se activan y desactivan desde la configuración (archivo de promociones).</p>
     <Asesor titulo="¿Buscas una oferta para tu explotación?" texto="Para cantidades grandes o pedidos recurrentes, pregúntanos condiciones." />
   </div>
 </Base>

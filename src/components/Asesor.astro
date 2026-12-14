@@ -1,11 +1,11 @@
 ---
 import Icon from './Icon.astro';
 import WaBoton from './WaBoton.astro';
-interface Props { especie?: string; titulo?: string; texto?: string }
-const { especie = 'mis animales', titulo = '¿No sabes qué alimento elegir?', texto = 'Nuestro equipo puede ayudarte a encontrar el producto adecuado para tus animales.' } = Astro.props;
+interface Props { especie?: string; titulo?: string; texto?: string; producto?: string; formato?: string }
+const { especie = 'mis animales', titulo = '¿No sabes qué alimento elegir?', texto = 'Nuestro equipo puede ayudarte a encontrar el producto adecuado para tus animales.', producto, formato } = Astro.props;
 ---
 <aside class="asesor">
   <span class="ico-grande"><Icon n="chat-circle-text" w="fill" /></span>
   <div><h2>{titulo}</h2><p>{texto}</p></div>
-  <WaBoton origen="asesoramiento" datos={{ especie }} texto="Consultar con un especialista por WhatsApp" class="btn btn-wa" />
+  <WaBoton origen="asesoramiento" datos={producto ? { especie, producto, formato: formato ?? '' } : { especie }} texto="Consultar con un especialista por WhatsApp" class="btn btn-wa" />
 </aside>

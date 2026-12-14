@@ -1,4 +1,5 @@
 ---
+import { categorias } from '../lib/catalogo';
 import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Catalogo from '../components/Catalogo.astro';
@@ -8,7 +9,7 @@ import PromoCard from '../components/PromoCard.astro';
 import { productos, promosVigentes } from '../lib/catalogo';
 import { tienda } from '../../cliente/tienda.config';
 export function getStaticPaths() {
-  return tienda.categorias.map((c) => ({ params: { especie: c.clave }, props: { c } }));
+  return categorias.map((c) => ({ params: { especie: c.clave }, props: { c } }));
 }
 const { c } = Astro.props;
 const lista = productos.filter((p) => p.especie === c.clave);

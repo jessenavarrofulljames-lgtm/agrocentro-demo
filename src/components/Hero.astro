@@ -2,7 +2,7 @@
 import WaBoton from './WaBoton.astro';
 import Icon from './Icon.astro';
 import { tienda } from '../../cliente/tienda.config';
-import { imgSaco } from '../lib/catalogo';
+import { imgSacoTransparente } from '../lib/catalogo';
 const banners = tienda.banners;
 const foto = (n: string, w: number) => `/img/fotos/${n}-${w}.webp`;
 ---
@@ -24,7 +24,7 @@ const foto = (n: string, w: number) => `/img/fotos/${n}-${w}.webp`;
           </div>
         </div>
         <div class="hero-sacos" aria-hidden="true">
-          {b.sacos.map((s, k) => <img src={imgSaco(s, 320)} srcset={`${imgSaco(s, 320)} 320w, ${imgSaco(s, 640)} 640w`} sizes="(min-width: 768px) 175px, 24vw" alt="" width="320" height="470" />)}
+          {b.sacos.map((s) => <img src={imgSacoTransparente(s, 320)} srcset={`${imgSacoTransparente(s, 320)} 320w, ${imgSacoTransparente(s, 640)} 640w`} sizes="(min-width: 768px) 175px, 24vw" alt="" width="320" height="470" />)}
         </div>
       </div>
     </div>

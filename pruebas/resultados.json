@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-14T08:50:13.079Z",
+  "fecha": "2026-12-14T10:09:58.116Z",
   "base": "http://localhost:4321",
-  "total": 43,
-  "superadas": 43,
+  "total": 65,
+  "superadas": 65,
   "resultados": [
     {
       "nombre": "Navegación: todas las páginas del sitemap se alcanzan desde el inicio",
@@ -20,154 +20,254 @@
       "detalle": ""
     },
     {
-      "nombre": "Existen las 16 fichas individuales",
+      "nombre": "Catálogo: existen las 16 fichas individuales",
       "ok": true,
       "detalle": "16 fichas"
     },
     {
-      "nombre": "Fichas: H1 único, metadescripción, canónica, ALT, Open Graph, datos estructurados Product y migas",
+      "nombre": "Catálogo: cada referencia tiene su propia imagen (ninguna repetida)",
+      "ok": true,
+      "detalle": "16 imágenes distintas"
+    },
+    {
+      "nombre": "Fichas: H1 único, SKU, metadescripción, canónica, ALT, Open Graph, datos Product y migas, cantidad, pedido, WhatsApp, recogida y reparto",
       "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Cada ficha muestra la imagen de su gama",
+      "nombre": "Fichas: sin mensajes «pendiente de incorporar» repetidos",
       "ok": true,
-      "detalle": "imagen provisional por gama hasta tener las 16 individuales"
+      "detalle": ""
+    },
+    {
+      "nombre": "Correspondencia imagen, nombre y formato de cada ficha con el catálogo",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Ausencia de referencias y categorías antiguas",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Sin imágenes rotas",
+      "ok": true,
+      "detalle": ""
     },
     {
       "nombre": "Buscador: «gallinas» encuentra resultados",
       "ok": true,
-      "detalle": "2 resultados"
+      "detalle": "1 resultados"
     },
     {
-      "nombre": "Buscador: varias palabras («caballo senior»)",
+      "nombre": "Buscador: varias palabras («caballo senior» = EquiFeed Senior)",
       "ok": true,
       "detalle": "1 resultado"
     },
     {
-      "nombre": "Filtro por especie (perros = 4)",
+      "nombre": "Buscador: «grain» encuentra CanFeed Grain Free",
+      "ok": true,
+      "detalle": "1 resultado"
+    },
+    {
+      "nombre": "Filtro por especie (Mascotas = 5)",
+      "ok": true,
+      "detalle": "5"
+    },
+    {
+      "nombre": "Filtro combinado especie + formato (Mascotas 12 kg = 4)",
       "ok": true,
       "detalle": "4"
     },
     {
-      "nombre": "Filtro combinado especie + formato (perros 12 kg = 2)",
-      "ok": true,
-      "detalle": "2"
-    },
-    {
-      "nombre": "Limpiar filtros",
+      "nombre": "Limpiar filtros (16)",
       "ok": true,
       "detalle": "16"
     },
     {
-      "nombre": "Filtro por marca (EquiFeed = 4)",
+      "nombre": "Filtro por marca (EquiFeed = 3)",
       "ok": true,
-      "detalle": "4"
+      "detalle": "3"
     },
     {
-      "nombre": "Filtro por etapa (Puesta = 2)",
+      "nombre": "Filtro por etapa (Puesta = 1)",
       "ok": true,
-      "detalle": "2"
+      "detalle": "1"
     },
     {
-      "nombre": "Filtro de promociones",
+      "nombre": "Filtro de promociones (4 AviFeed + Sport + 3 RumiFeed + Grain Free = 9)",
       "ok": true,
       "detalle": "9"
     },
     {
-      "nombre": "Filtro de precio (hasta 16 €)",
+      "nombre": "Filtro de precio (hasta 16 €: 5 productos)",
       "ok": true,
       "detalle": "5 productos"
     },
     {
       "nombre": "Ordenación por precio ascendente",
       "ok": true,
+      "detalle": "13.9 14.5 14.9 15.5 15.9 16.9 17.5 18.5 21.9 24.5 29.9 32.9 34.9 36.9 44.9 79.9"
+    },
+    {
+      "nombre": "Ordenación por precio descendente",
+      "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Página de categoría Avicultura con 4 productos",
+      "nombre": "Categoría rumiantes con 4 productos",
       "ok": true,
       "detalle": "4"
     },
     {
-      "nombre": "Selector de cantidad e importe en ficha (2 × 15,90 = 31,80 €)",
-      "ok": true,
-      "detalle": "31,80 €"
-    },
-    {
-      "nombre": "Contador del carrito (4 unidades)",
+      "nombre": "Categoría avicultura con 4 productos",
       "ok": true,
       "detalle": "4"
     },
     {
-      "nombre": "Carrito lateral desplegable en escritorio",
+      "nombre": "Categoría caballos con 3 productos",
+      "ok": true,
+      "detalle": "3"
+    },
+    {
+      "nombre": "Categoría mascotas con 5 productos",
+      "ok": true,
+      "detalle": "5"
+    },
+    {
+      "nombre": "Inicio: 6 destacados configurados",
+      "ok": true,
+      "detalle": "AF-PUESTA-25,AF-MIXTUR-25,RF-VACUNO-25,EF-SPORT-20,CF-ADPOL-15,CF-GRAINF-12"
+    },
+    {
+      "nombre": "Ficha: selector de cantidad e importe (3 × 15,90 = 47,70 €)",
+      "ok": true,
+      "detalle": "47,70 €"
+    },
+    {
+      "nombre": "Analítica: view_item y add_to_cart en la ficha",
+      "ok": true,
+      "detalle": "view_item,add_to_cart"
+    },
+    {
+      "nombre": "Añadir desde ficha y desde catálogo: contador 5 unidades",
+      "ok": true,
+      "detalle": "5"
+    },
+    {
+      "nombre": "Carrito lateral en escritorio",
       "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Total en el carrito lateral (80,20 €)",
+      "nombre": "Carrito lateral: subtotal 99,50, descuento AviFeed 2,39 y total 97,11 €",
       "ok": true,
-      "detalle": "80,20 €"
+      "detalle": "0 € − + Quitar 21,90 € CanFeed Adult Pollo 15 kg · 29,90 €/ud. − + Quitar 29,90 € Subtotal (5 ud.)99,50 €Descuento adicional AviFeed−2,39 €Total estimado97,11 €"
     },
     {
-      "nombre": "Persistencia tras recargar y total estimado 80,20 €",
+      "nombre": "Persistencia tras recargar y total estimado 97,11 €",
       "ok": true,
-      "detalle": "Total estimado80,20 €"
+      "detalle": "Total estimado97,11 €"
     },
     {
-      "nombre": "Mensaje de WhatsApp del pedido igual al modelo",
-      "ok": true,
-      "detalle": "\"Hola, me gustaría realizar el siguiente pedido:\\n\\n• 2 x AviFeed Gallinas ponedoras, 25 kg — 31,80 €.\\n• 1 x EquiFeed Equino mantenimiento, 20 kg — 18,50 €.\\n• 1 x CanFeed Adulto pollo y arroz, 15 kg — 29,90 €.\\n\\nTotal estimado: 80,20 €.\\nModalidad: recogida en tienda.\\nNombre: Prueba.\\nObservaciones: Lo recojo el sábado.\\n\\n¿Podéis confirmarme disponibilidad, precio definitivo y condiciones de recogida?\\nMuchas gracias.\""
-    },
-    {
-      "nombre": "Reparto exige localidad o código postal",
+      "nombre": "WhatsApp: mensaje del pedido completo igual al modelo (importes coinciden con el carrito)",
       "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Demo: el envío muestra el mensaje sin abrir WhatsApp",
+      "nombre": "WhatsApp: codificación de caracteres (€, —, ñ, ¿, á) reversible en el enlace",
       "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Evento solicitud_pedido_whatsapp registrado (no cuenta como venta)",
+      "nombre": "Consulta de reparto exige localidad o código postal",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Modo demo: el envío muestra y permite copiar el mensaje sin abrir WhatsApp",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Analítica: solicitud_pedido_whatsapp registrada y nunca «purchase»",
       "ok": true,
       "detalle": "begin_checkout,solicitud_pedido_whatsapp"
     },
     {
-      "nombre": "Modificar cantidad en el pedido (98,70 €)",
+      "nombre": "Modificar cantidad (2 Sport: 119,01 €)",
       "ok": true,
-      "detalle": "Total estimado98,70 €"
+      "detalle": "Total estimado119,01 €"
     },
     {
-      "nombre": "Eliminar referencia del pedido (61,70 €)",
+      "nombre": "Eliminar referencia (75,21 €)",
       "ok": true,
-      "detalle": "Total estimado61,70 €"
+      "detalle": "Total estimado75,21 €"
     },
     {
-      "nombre": "Promoción por volumen: 3 sacos ponedoras → 5 % (47,70 − 2,39)",
+      "nombre": "Venta incremental: «Añade 1 saco más de AviFeed y consigue un 5 % de descuento»",
       "ok": true,
-      "detalle": "Subtotal (4 unidades)77,60 €Promoción gallinas: 3 sacos, 5 % de descuento−2,39 €Total estimado75,21 €"
+      "detalle": "Subtotal (3 ud.)61,70 €Total estimado61,70 €% Añade 1 saco más de AviFeed y consigue un 5 % de descuento."
     },
     {
-      "nombre": "Promoción de precio visible con precio anterior (21,90 / 23,90)",
+      "nombre": "Volumen combinando referencias AviFeed (2 Puesta + 1 Mixtura: 46,70 − 2,34)",
+      "ok": true,
+      "detalle": "Subtotal (4 ud.)76,60 €Descuento adicional AviFeed−2,34 €Total estimado74,26 €"
+    },
+    {
+      "nombre": "Exclusión: RumiFeed Milk no cuenta para el −4 % (9 Vacuno + 1 Milk sin descuento)",
+      "ok": true,
+      "detalle": "Subtotal (10 ud.)205,00 €Total estimado205,00 €% Añade 1 saco más de RumiFeed Vacuno, Ovino o Caprino y consigue un 4 % de descuento."
+    },
+    {
+      "nombre": "Descuento porcentual por volumen RumiFeed (9 Vacuno + 1 Ovino: 139,60 × 4 % = 5,58; total 213,92)",
+      "ok": true,
+      "detalle": "Subtotal (11 ud.)219,50 €Descuento por volumen RumiFeed−5,58 €Total estimado213,92 €"
+    },
+    {
+      "nombre": "Repetir último pedido: recupera líneas con precios y promociones de hoy, avisa de referencias eliminadas y no envía nada",
+      "ok": true,
+      "detalle": "Hemos recuperado tu pedido del 02/11/2026 con los precios y promociones de hoy. 1 referencia ya no está en el catálogo. Revisa los productos y las cantidades antes de enviarlo."
+    },
+    {
+      "nombre": "Descuento directo: EquiFeed Sport 21,90 con precio habitual 23,90 tachado",
       "ok": true,
       "detalle": ""
     },
     {
-      "nombre": "Mensaje de consulta de producto",
+      "nombre": "Campaña CanFeed Grain Free 44,90 (antes 49,90)",
       "ok": true,
-      "detalle": "Hola, estoy interesado en el producto EquiFeed Equino Sport, formato 20 kg. ¿Podéis confirmarme disponibilidad y precio?"
+      "detalle": ""
     },
     {
-      "nombre": "Mensaje de consulta de promoción",
+      "nombre": "WhatsApp: consulta individual de producto",
       "ok": true,
-      "detalle": "Hola, he visto vuestra promoción de Oferta del mes: Equino Sport y me gustaría recibir más información."
+      "detalle": "Hola, estoy interesado en el producto EquiFeed Sport, formato 20 kg. ¿Podéis confirmarme disponibilidad y precio?"
     },
     {
-      "nombre": "Mensaje de asesoramiento por especie",
+      "nombre": "WhatsApp: asesoramiento desde la ficha identifica el producto",
+      "ok": true,
+      "detalle": "Hola, estoy viendo el producto EquiFeed Sport, formato 20 kg, y necesito asesoramiento para elegir el alimento adecuado. ¿Podéis ayudarme?"
+    },
+    {
+      "nombre": "WhatsApp: consulta de promoción",
+      "ok": true,
+      "detalle": "Hola, he visto vuestra promoción de 5 % de descuento desde 3 sacos AviFeed y me gustaría recibir más información."
+    },
+    {
+      "nombre": "WhatsApp: solicitud de asesoramiento por especie",
       "ok": true,
       "detalle": "Hola, necesito asesoramiento sobre alimentación para caballos. ¿Podéis ayudarme?"
+    },
+    {
+      "nombre": "WhatsApp presente en cabecera, fichas, promociones, pedido, servicios y contacto",
+      "ok": true,
+      "detalle": "{\"/\":9,\"/productos/canfeed-puppy-12-kg/\":6,\"/ofertas/\":8,\"/pedido/\":3,\"/servicios/\":8,\"/contacto/\":5}"
+    },
+    {
+      "nombre": "Caducidad: campañas vencidas se ocultan, el precio vuelve al habitual y el carrito no aplica descuentos",
+      "ok": true,
+      "detalle": "0 visibles; 23,90 €1,19 €/kg; Subtotal (4 ud.)71,60 €Total estimado71,60 €"
     },
     {
       "nombre": "Móvil: barra inferior visible y sin botón flotante duplicado",
@@ -186,6 +286,16 @@
     },
     {
       "nombre": "Móvil: botones con tamaño táctil suficiente (≥ 40 px)",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Móvil: la barra inferior no tapa los botones de compra ni el final de la página",
+      "ok": true,
+      "detalle": ""
+    },
+    {
+      "nombre": "Móvil: sin textos por debajo de 11,5 px",
       "ok": true,
       "detalle": ""
     },

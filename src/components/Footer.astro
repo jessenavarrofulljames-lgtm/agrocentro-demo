@@ -1,4 +1,5 @@
 ---
+import { categorias } from '../lib/catalogo';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import { tienda } from '../../cliente/tienda.config';
@@ -6,10 +7,18 @@ const c = tienda.contacto;
 const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 5);
 ---
 <footer class="pie">
+  {tienda.creditos.ctaTitulo && tienda.creditos.ctaEnlace && (
+    <div class="pie-agrogrow">
+      <div class="contenedor pie-agrogrow-in">
+        <div><p class="pie-agrogrow-t">{tienda.creditos.ctaTitulo}</p><p>{tienda.creditos.ctaTexto}</p></div>
+        <a class="btn btn-blanco-borde btn-sm" href={tienda.creditos.ctaEnlace} rel="noopener" target="_blank" data-evento="clic_agrogrow">{tienda.creditos.ctaBoton} <Icon n="arrow-up-right" w="bold" /></a>
+      </div>
+    </div>
+  )}
   <div class="contenedor pie-in">
     <div class="pie-col pie-marca">
       <Logo claro />
-      <p>Piensos y alimentación para ganadería, avicultura, caballos y perros, con el asesoramiento de tu tienda de siempre.</p>
+      <p>Piensos y alimentación para rumiantes, avicultura, caballos y mascotas, con el asesoramiento de tu tienda de siempre.</p>
       <p class="pie-pedidos"><Icon n="info" /> Los pedidos por la web son solicitudes: te confirmamos disponibilidad, precio final y recogida o reparto por WhatsApp. Sin pago por adelantado.</p>
       {(tienda.redes.facebook || tienda.redes.instagram) && (
         <p class="pie-redes">
@@ -21,7 +30,7 @@ const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 5);
     </div>
     <div class="pie-col">
       <h2>Productos</h2>
-      <ul>{tienda.categorias.map((cat) => <li><a href={`/${cat.clave}/`}>{cat.nombre}</a></li>)}<li><a href="/ofertas/">Ofertas</a></li><li><a href="/productos/">Todo el catálogo</a></li></ul>
+      <ul>{categorias.map((cat) => <li><a href={`/${cat.clave}/`}>{cat.nombre}</a></li>)}<li><a href="/ofertas/">Ofertas</a></li><li><a href="/productos/">Todo el catálogo</a></li></ul>
     </div>
     <div class="pie-col">
       <h2>Servicios</h2>

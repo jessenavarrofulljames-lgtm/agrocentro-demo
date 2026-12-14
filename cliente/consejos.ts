@@ -45,7 +45,7 @@ export const consejos: Articulo[] = [
     slug: 'como-elegir-pienso-perro',
     titulo: 'Cómo elegir un pienso para tu perro',
     resumen: 'Cachorro o adulto, de casa o de caza: elegir bien el pienso empieza por conocer a tu perro. Algunas pautas para acertar.',
-    especie: 'perros', foto: 'cat-perros', fecha: '2026-11-17', lectura: '3 min',
+    especie: 'mascotas', foto: 'cat-mascotas', fecha: '2026-11-17', lectura: '3 min',
     cuerpo: [
       { p: 'En la tienda vemos a diario la misma duda: ¿qué pienso le compro? La respuesta depende sobre todo de la edad y la actividad de tu perro.' },
       { h: 'Edad' },

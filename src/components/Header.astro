@@ -1,4 +1,5 @@
 ---
+import { categorias } from '../lib/catalogo';
 import Logo from './Logo.astro';
 import Icon from './Icon.astro';
 import WaBoton from './WaBoton.astro';
@@ -8,7 +9,7 @@ const { activo = '' } = Astro.props;
 const menu = [
   { k: 'inicio', t: 'Inicio', u: '/' },
   { k: 'productos', t: 'Productos', u: '/productos/' },
-  ...tienda.categorias.map((c) => ({ k: c.clave, t: c.nombre, u: `/${c.clave}/` })),
+  ...categorias.map((c) => ({ k: c.clave, t: c.nombre, u: `/${c.clave}/` })),
   { k: 'ofertas', t: 'Ofertas', u: '/ofertas/' },
   { k: 'servicios', t: 'Servicios', u: '/servicios/' },
   { k: 'nosotros', t: 'Nosotros', u: '/nosotros/' },

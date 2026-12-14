@@ -1,0 +1,19 @@
+# Direcciones de la versión anterior de la demo (catálogo V1) → equivalentes actuales
+/ganaderia/ /rumiantes/ 301
+/perros/ /mascotas/ 301
+/productos/rumifeed-vacuno-mantenimiento-25-kg/ /productos/rumifeed-vacuno-25-kg/ 301
+/productos/rumifeed-terneros-crecimiento-25-kg/ /rumiantes/ 301
+/productos/rumifeed-ovino-y-caprino-25-kg/ /rumiantes/ 301
+/productos/rumifeed-porcino-cebo-25-kg/ /rumiantes/ 301
+/productos/avifeed-gallinas-ponedoras-25-kg/ /productos/avifeed-gallinas-puesta-25-kg/ 301
+/productos/avifeed-ponedoras-premium-20-kg/ /avicultura/ 301
+/productos/avifeed-pollitos-iniciacion-10-kg/ /avicultura/ 301
+/productos/avifeed-pollos-crecimiento-25-kg/ /productos/avifeed-pollos-25-kg/ 301
+/productos/equifeed-equino-mantenimiento-20-kg/ /productos/equifeed-maintenance-20-kg/ 301
+/productos/equifeed-equino-sport-20-kg/ /productos/equifeed-sport-20-kg/ 301
+/productos/equifeed-equino-senior-20-kg/ /productos/equifeed-senior-20-kg/ 301
+/productos/equifeed-equino-fibra-15-kg/ /caballos/ 301
+/productos/canfeed-adulto-pollo-y-arroz-15-kg/ /productos/canfeed-adult-pollo-15-kg/ 301
+/productos/canfeed-adulto-salmon-12-kg/ /productos/canfeed-adult-salmon-12-kg/ 301
+/productos/canfeed-alta-energia-15-kg/ /mascotas/ 301
+
