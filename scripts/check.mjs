@@ -25,6 +25,7 @@ if (entorno !== 'produccion') {
   if (/whatsapp: ''/.test(cfg)) errores.push('Falta el número de WhatsApp Business');
   if (/;(provisional|gama);/.test(readFileSync('cliente/catalogo.csv', 'utf8'))) avisos.push('Hay productos con imagen provisional o de gama (imagen_estado)');
   if (/ctaEnlace: 'https/.test(cfg)) errores.push('El pie conserva la llamada a la acción de AgroGrow (vaciar creditos.ctaEnlace)');
+  if (/origen: 'muestra'/.test(readFileSync('cliente/resenas.ts', 'utf8'))) errores.push('cliente/resenas.ts tiene reseñas de muestra: poner origen \'google\' con reseñas reales copiadas con permiso, o vaciar la lista');
   if (/\[Texto de ejemplo\]/.test(html.map((f) => readFileSync(f, 'utf8')).join(''))) errores.push('Quedan textos de ejemplo en Quiénes somos');
   if (readFileSync('public/_headers', 'utf8').includes('X-Robots-Tag: noindex')) errores.push('_headers sigue bloqueando la indexación (quitar X-Robots-Tag)');
   if (readFileSync('cliente/promociones.ts', 'utf8').includes('FICTICIAS')) avisos.push('Revisa que las promociones sean reales y aprobadas por el cliente');

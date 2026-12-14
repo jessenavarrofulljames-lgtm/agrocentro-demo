@@ -13,14 +13,15 @@
 - **Repetir mi último pedido** (localStorage): recalcula, avisa de lo retirado y pide revisar; no envía nada.
 - **Mensaje de WhatsApp** con el formato pedido (líneas, subtotal, descuento, total estimado). En demo se muestra y copia.
 - **Banda superior** «Web de demostración desarrollada por AgroGrow» y **CTA de pie** «Quiero una web como esta» → web de pruebas de AgroGrow.
-- Sin datos inventados: ni reseñas, ni certificaciones, ni años, ni composiciones. Teléfono y dirección son marcadores evidentes (600 000 000, Calle del Ejemplo).
+- **Opiniones de clientes (añadido a petición de la dirección):** 6 reseñas de muestra con estrellas, etiquetadas una a una y con aviso de que no son de clientes reales; sin logo de Google ni nota media. Preparado para cambiar a las reseñas reales de la ficha de Google de cada cliente.
+- Fuera de ese bloque, sin datos inventados: ni reseñas reales, ni certificaciones, ni años, ni composiciones. Teléfono y dirección son marcadores evidentes (600 000 000, Calle del Ejemplo).
 
 ## Pruebas realizadas (todas ejecutadas en local, `npm run preview`)
 | Prueba | Resultado |
 |---|---|
 | Validador de catálogo | Sin errores (avisos: información técnica e imágenes provisionales) |
 | Build + check de contenido | 36 páginas, sin errores |
-| Aceptación (Playwright) | **65/65** (`pruebas/resultados.json`): catálogo, filtros, buscador, fichas, carrito, 6 modos de precio, promociones y caducidad, upsell, repetir pedido, mensaje de WhatsApp, eventos, noindex, redirecciones, sin desbordes en 320/375/390/430/768/1440 |
+| Aceptación (Playwright) | **66/66** (`pruebas/resultados.json`): catálogo, filtros, buscador, fichas, carrito, 6 modos de precio, promociones y caducidad, upsell, repetir pedido, mensaje de WhatsApp, eventos, noindex, redirecciones, sin desbordes en 320/375/390/430/768/1440 |
 | Duplicación en entorno independiente | **14/14** (`pruebas/resultados-duplicacion.json`): segundo cliente ficticio con otro color, logo, categorías y catálogo, `src/` idéntico, demo intacta |
 | Accesibilidad axe (WCAG 2.1 AA) | 0 incidencias en 12 páginas a 390 y 1440 px, carrito y cajón incluidos |
 | Lighthouse móvil | Inicio 88, ficha 97, catálogo 95; accesibilidad y buenas prácticas 100 |

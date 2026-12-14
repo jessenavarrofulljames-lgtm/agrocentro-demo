@@ -8,6 +8,7 @@
 - [ ] `npm run catalogo:validar` sin errores; cada imagen comprobada (denominación y peso).
 - [ ] Sin composiciones, dosis, alegaciones, reseñas, certificaciones ni datos inventados.
 - [ ] Promociones reales con fechas.
+- [ ] `cliente/resenas.ts` sin reseñas de muestra (`origen: 'google'` con reseñas reales copiadas con permiso, o lista vacía) y enlaces a la ficha de Google.
 - [ ] `npm run build && npm run check` sin errores.
 - [ ] Pruebas funcionales en `npm run preview`: carrito, pedido, mensaje de WhatsApp real a un número de prueba, repetir pedido.
 - [ ] Móvil y escritorio (320, 375, 390, 430, 768 y 1440 px) sin desbordes; accesibilidad AA (axe).

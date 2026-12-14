@@ -33,6 +33,7 @@ Objetivo: crear la web de un distribuidor cambiando **solo `cliente/`, imágenes
 | `mensajes` | Plantillas de WhatsApp: producto, promoción, asesoramiento, asesoramiento de producto, pedido |
 | `legal`, `seo`, `analitica` | Datos legales, imagen para compartir, GA4 / Cloudflare / Search Console |
 | `inicio`, `banners` | Bloques visibles de la Home y su orden; carrusel si hay varios banners |
+| `cliente/resenas.ts` | `origen: 'google'` y las reseñas reales de su ficha (con permiso), o `lista: []`. Rellenar `google.fichaUrl` y `google.escribirResenaUrl` |
 | `creditos` | **Vaciar para clientes** (`texto`, `ctaTitulo`, `ctaEnlace`…). La banda y el CTA «Quiero una web como esta» son solo de la demo; `npm run check` da error si queda un enlace a AgroGrow en producción |
 
 ## 3. Catálogo, promociones y consejos

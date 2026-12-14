@@ -34,6 +34,9 @@ const ok = (nombre, cond, detalle = '') => { res.push({ nombre, ok: !!cond, deta
   ok('Sin enlaces internos rotos', rotos.length === 0, rotos.join(', '));
   ok('Todas las páginas con noindex (modo demo)', sinNoindex.length === 0, sinNoindex.join(', '));
   const fichas = [...vistas].filter((v) => /^\/productos\/[^/]+\/$/.test(v));
+  await p.goto(BASE + '/', { waitUntil: 'domcontentloaded' });
+  const resR = await p.evaluate(() => { const t = [...document.querySelectorAll(".resena")]; return { n: t.length, etiquetadas: t.filter((x) => x.textContent.includes('Reseña de muestra')).length, aviso: !!document.querySelector('.resenas-aviso'), estrellas: t.every((x) => /de 5 estrellas/.test(x.querySelector('.estrellas')?.getAttribute('aria-label') || '')), google: t.some((x) => /verificad|Publicada en Google/i.test(x.textContent)) || !!document.querySelector('.resenas img[src*="google" i]') }; });
+  ok('Reseñas: de muestra, etiquetadas una a una, con aviso, estrellas accesibles y sin atribuirlas a Google', resR.n === 6 && resR.etiquetadas === 6 && resR.aviso && resR.estrellas && !resR.google, JSON.stringify(resR));
   ok('Catálogo: existen las 16 fichas individuales', fichas.length === 16, `${fichas.length} fichas`);
 
   // 2. Catálogo: correspondencia producto-imagen-formato, SEO de ficha y ausencia de referencias antiguas

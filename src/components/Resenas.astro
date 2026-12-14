@@ -1,24 +1,37 @@
 ---
 import Icon from './Icon.astro';
 import { tienda } from '../../cliente/tienda.config';
+import { resenas } from '../../cliente/resenas';
 const g = tienda.google;
 const demo = tienda.entorno === 'demo';
-// Ejemplos para la demo. En un cliente real se sustituyen por reseñas reales de su ficha de Google (copiadas con permiso o mediante el widget elegido).
-const ejemplos = [
-  { t: 'Aquí aparecerá una reseña real de un cliente, tal y como figura en la ficha de Google del establecimiento.', a: 'Ejemplo 1' },
-  { t: 'Las reseñas se muestran con el nombre que el cliente usa en Google y enlazan a la ficha original.', a: 'Ejemplo 2' },
-  { t: 'No se muestran puntuaciones ni opiniones que no existan en la ficha de Google del negocio.', a: 'Ejemplo 3' },
-];
+const muestra = resenas.origen === 'muestra';
+const meses = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const fecha = (f?: string) => { if (!f) return ''; const [a, m] = f.split('-'); return `${meses[Number(m) - 1]} de ${a}`; };
 ---
-<div class="resenas">
-  {ejemplos.map((r) => (
-    <figure class="resena">
-      <span class="resena-etq">Contenido de demostración</span>
-      <blockquote><p>{r.t}</p></blockquote>
-      <footer>{r.a} · no corresponde a ningún cliente</footer>
-    </figure>
-  ))}
-</div>
+{muestra && resenas.lista.length > 0 && (
+  <p class="resenas-aviso"><Icon n="info" /> <span><strong>Reseñas de muestra:</strong> textos de ejemplo de esta demostración, no escritos por clientes reales. En la web de cada establecimiento se muestran las reseñas reales de su ficha de Google.</span></p>
+)}
+{resenas.lista.length > 0 && (
+  <ul class="resenas" role="list">
+    {resenas.lista.map((r) => (
+      <li class="resena">
+        <figure>
+          <div class="resena-cab">
+            <span class="resena-avatar" aria-hidden="true">{r.nombre.charAt(0)}</span>
+            <div>
+              <figcaption class="resena-nombre">{r.nombre}</figcaption>
+              <span class="estrellas" role="img" aria-label={`${r.estrellas} de 5 estrellas`}>
+                {[1, 2, 3, 4, 5].map((i) => <span class:list={['estrella', { vacia: i > r.estrellas }]}><Icon n="star" w="fill" /></span>)}
+              </span>
+            </div>
+          </div>
+          <blockquote><p>{r.texto}</p></blockquote>
+          {(muestra || r.fecha) && <p class="resena-pie">{muestra ? 'Reseña de muestra' : `Publicada en Google · ${fecha(r.fecha)}`}</p>}
+        </figure>
+      </li>
+    ))}
+  </ul>
+)}
 <div class="resenas-acciones">
   <a class="btn btn-borde" href={g.fichaUrl || '#resenas-demo'} data-evento="clic_ver_resenas" data-demo-enlace={!g.fichaUrl ? 'resenas' : undefined} rel="noopener"><Icon n="star" w="fill" /><span>Ver reseñas en Google</span></a>
   <a class="btn btn-rojo" href={g.escribirResenaUrl || '#resenas-demo'} data-evento="clic_escribir_resena" data-demo-enlace={!g.escribirResenaUrl ? 'resenas' : undefined} rel="noopener"><Icon n="pencil-simple" w="bold" /><span>Escribir una reseña</span></a>

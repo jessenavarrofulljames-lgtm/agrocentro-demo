@@ -28,7 +28,7 @@ Las otras 11 referencias tienen imagen individual revisada (denominación y peso
 | WhatsApp Click to Chat | **Operativo** al poner `contacto.whatsapp` y `entorno` ≠ `demo` (en la demo muestra y copia el mensaje) |
 | Eventos de analítica | **Operativo** en `dataLayer`; GA4 **preparado** (`analitica.ga4`, activa el aviso de cookies) |
 | Cloudflare Web Analytics, Search Console | **Preparado** |
-| Reseñas de Google | **Preparado** (enlaces). Mostrar reseñas reales: solo con permiso; no se inventan |
+| Reseñas | Demo: 6 **reseñas de muestra** etiquetadas (`cliente/resenas.ts`, `origen: 'muestra'`). Cliente real: `origen: 'google'` con sus reseñas copiadas con permiso + enlaces a su ficha. `npm run check` impide publicar las de muestra en producción. Widget automático: posible coste, solo con aprobación |
 | Mapa | «Cómo llegar» abre Google Maps; mapa embebido dibujado (sin cookies ni coste) |
 | Panel de gestión para el cliente | **No implementado.** Si se hace, con autenticación (Pages CMS + GitHub o Cloudflare Access) |
 | Promoción con inicio futuro | Requiere volver a publicar ese día (la caducidad sí es automática) |

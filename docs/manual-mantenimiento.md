@@ -8,6 +8,7 @@ Todo lo que cambia en el día a día está en la carpeta `cliente/`. Nadie toca 
 | Promociones | `cliente/promociones.ts` |
 | Destacados del inicio, categorías, contacto, horario, servicios, mensajes de WhatsApp, fotos | `cliente/tienda.config.ts` |
 | Consejos | `cliente/consejos.ts` |
+| Opiniones de clientes | `cliente/resenas.ts` (`origen: 'muestra'` solo en la demo; con un cliente, `'google'` y sus reseñas reales copiadas con permiso, o lista vacía) |
 
 Cada cambio subido a `main` se publica solo (Cloudflare Workers Builds, 1-2 min).
 

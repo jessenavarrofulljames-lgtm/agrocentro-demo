@@ -1,8 +1,8 @@
 {
-  "fecha": "2026-12-14T10:09:58.116Z",
+  "fecha": "2026-12-14T10:28:20.017Z",
   "base": "http://localhost:4321",
-  "total": 65,
-  "superadas": 65,
+  "total": 66,
+  "superadas": 66,
   "resultados": [
     {
       "nombre": "Navegación: todas las páginas del sitemap se alcanzan desde el inicio",
@@ -18,6 +18,11 @@
       "nombre": "Todas las páginas con noindex (modo demo)",
       "ok": true,
       "detalle": ""
+    },
+    {
+      "nombre": "Reseñas: de muestra, etiquetadas una a una, con aviso, estrellas accesibles y sin atribuirlas a Google",
+      "ok": true,
+      "detalle": "{\"n\":6,\"etiquetadas\":6,\"aviso\":true,\"estrellas\":true,\"google\":false}"
     },
     {
       "nombre": "Catálogo: existen las 16 fichas individuales",

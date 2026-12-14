@@ -6,6 +6,7 @@ import ProductCard from '../components/ProductCard.astro';
 import PromoCard from '../components/PromoCard.astro';
 import Icon from '../components/Icon.astro';
 import ArticleCard from '../components/ArticleCard.astro';
+import { resenas } from '../../cliente/resenas';
 import Resenas from '../components/Resenas.astro';
 import Ubicacion from '../components/Ubicacion.astro';
 import WaBoton from '../components/WaBoton.astro';
@@ -117,7 +118,7 @@ const servicios = tienda.servicios.filter((s) => s.activo).slice(0, 6);
     <section class="seccion seccion-gris" aria-labelledby="t-res">
       <div class="contenedor">
         <div class="titulo-sec"><h2 id="t-res">Opiniones de nuestros clientes</h2></div>
-        <p class="sub-sec">Lo que cuentan de nosotros nuestros clientes en Google.</p>
+        <p class="sub-sec">{resenas.origen === 'google' ? 'Lo que cuentan de nosotros nuestros clientes en Google.' : 'Lo que cuentan de nosotros quienes nos visitan.'}</p>
         <Resenas />
       </div>
     </section>
